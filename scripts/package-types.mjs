@@ -1,9 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const declarations = fs
-  .readdirSync("dist", { recursive: true })
-  .filter((file) => file.endsWith(".d.ts"));
+function walk(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory()
+      ? walk(file)
+      : file.endsWith(".d.ts")
+        ? [path.relative("dist", file)]
+        : [];
+  });
+}
+const declarations = walk("dist");
 function imports(source, extension, file) {
   return source.replace(
     /((?:from\s*|import\s*\(\s*|import\s*)['"])(\.[^'"]*)(['"])/g,

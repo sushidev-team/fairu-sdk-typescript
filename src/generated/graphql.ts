@@ -429,7 +429,7 @@ export type FairuCatalogDto = {
   sort_mode?: InputMaybe<FairuCatalogSortMode>;
   /** Headers the fetch sends, usually an API key. Stored encrypted and never returned. */
   source_headers?: InputMaybe<Array<FairuCatalogHeaderInput>>;
-  /** Set to URL together with sourceUrl to make this catalog a mirror of something else. */
+  /** Set to URL together with source_url to make this catalog a mirror of something else. */
   source_type?: InputMaybe<FairuCatalogSourceType>;
   source_url?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1597,7 +1597,7 @@ export type FairuVideoChannel = {
   itunes_subcategory: Maybe<Scalars["String"]["output"]>;
   itunes_type: Maybe<Scalars["String"]["output"]>;
   /**
-   * What the channel is: `video` or `audio`.
+   * What the channel is: `video`, `audio` or `radio`.
    *
    * A podcast is heard rather than watched, and the difference is not cosmetic —
    * it decides which player renders. A client building its own surface has to be
@@ -2546,7 +2546,7 @@ export type Mutation = {
    *
    * Answers with the import, not with the channel. The feed belongs to somebody
    * else's server, so the work is queued and this returns as soon as it is —
-   * read the import again for `status`, and for `message` when that is `failed`.
+   * query `fairuPodcastImport(id: ...)` for `status`, and for `message` when that is `failed`.
    */
   importFairuPodcast: Maybe<FairuPodcastImport>;
   /** Initialize a multipart upload for large files (>5MB) */
@@ -3289,7 +3289,7 @@ export type Query = {
   /** Get files filtered by tags (OR logic - files matching any of the given tags) */
   fairuFilesByTag: Maybe<FairuAssetList>;
   /** Calculate total size in bytes for a list of file IDs (max 2000) */
-  fairuFilesTotalSize: Scalars["Int"]["output"];
+  fairuFilesTotalSize: Scalars["Float"]["output"];
   /** Get the folder data (files and folder) for a folder */
   fairuFolder: Maybe<FairuFolderList>;
   /**
@@ -3318,6 +3318,8 @@ export type Query = {
   fairuMetadataFacets: Maybe<Array<FairuMetadataFacet>>;
   /** Get a list of files */
   fairuMultipleFiles: Maybe<Array<Maybe<FairuAsset>>>;
+  /** Read a podcast import of this workspace. Requires channel read permission; missing and foreign IDs both return null. */
+  fairuPodcastImport: Maybe<FairuPodcastImport>;
   /** A published radio station by channel ID. Read-only; never creates or starts a session. */
   fairuPublicRadioStation: Maybe<FairuRadioStation>;
   /**
@@ -3628,6 +3630,10 @@ export type QueryFairuMultipleFilesArgs = {
   ids?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
+export type QueryFairuPodcastImportArgs = {
+  id: Scalars["ID"]["input"];
+};
+
 export type QueryFairuPublicRadioStationArgs = {
   id: Scalars["ID"]["input"];
 };
@@ -3790,6 +3796,7 @@ export type ApiCreateFairuTenantMutation = {
     __typename: "FairuTenantCreationResult";
     id: string;
     name: string;
+    api_key: string;
   };
 };
 
@@ -3839,7 +3846,11 @@ export type ApiCreateFairuUploadLinkMutationVariables = Exact<{
 
 export type ApiCreateFairuUploadLinkMutation = {
   __typename: "Mutation";
-  createFairuUploadLink: { __typename: "FairuUploadLink"; id: string } | null;
+  createFairuUploadLink: {
+    __typename: "FairuUploadLink";
+    id: string;
+    mime: string | null;
+  } | null;
 };
 
 export type ApiInitFairuMultipartUploadMutationVariables = Exact<{
@@ -3880,7 +3891,11 @@ export type ApiCompleteFairuMultipartUploadMutationVariables = Exact<{
 
 export type ApiCompleteFairuMultipartUploadMutation = {
   __typename: "Mutation";
-  completeFairuMultipartUpload: { __typename: "FairuUploadLink"; id: string };
+  completeFairuMultipartUpload: {
+    __typename: "FairuUploadLink";
+    id: string;
+    mime: string | null;
+  };
 };
 
 export type ApiAbortFairuMultipartUploadMutationVariables = Exact<{
@@ -3906,6 +3921,8 @@ export type ApiCreateFairuGalleryMutation = {
     items: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -3925,6 +3942,8 @@ export type ApiUpdateFairuGalleryMutation = {
     items: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -3959,6 +3978,7 @@ export type ApiCreateFairuSubTenantMutation = {
     __typename: "FairuTenantCreationResult";
     id: string;
     name: string;
+    api_key: string;
   };
 };
 
@@ -4191,6 +4211,8 @@ export type ApiUpdateFairuFileMutation = {
   updateFairuFile: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4205,6 +4227,8 @@ export type ApiArchiveFairuFileMutation = {
   archiveFairuFile: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4247,6 +4271,8 @@ export type ApiRenameFairuFileMutation = {
   renameFairuFile: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4297,7 +4323,11 @@ export type ApiReplaceFairuFileMutationVariables = Exact<{
 
 export type ApiReplaceFairuFileMutation = {
   __typename: "Mutation";
-  replaceFairuFile: { __typename: "FairuUploadLink"; id: string } | null;
+  replaceFairuFile: {
+    __typename: "FairuUploadLink";
+    id: string;
+    mime: string | null;
+  } | null;
 };
 
 export type ApiCreateFairuFolderMutationVariables = Exact<{
@@ -4792,6 +4822,8 @@ export type ApiCreateFairuFileAccessSignatureMutation = {
   __typename: "Mutation";
   createFairuFileAccessSignature: Array<{
     __typename: "FairuFileAccessSignature";
+    file_id: string;
+    signature: string;
     expires_at: string;
   }>;
 };
@@ -4806,6 +4838,8 @@ export type ApiSetFairuFileVisibilityMutation = {
   setFairuFileVisibility: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4823,6 +4857,10 @@ export type ApiCreateFairuRakuCredentialMutation = {
     __typename: "FairuRakuCredentialWithSecret";
     id: string;
     name: string | null;
+    access_key_id: string;
+    secret_access_key: string;
+    bucket: string | null;
+    permissions: Array<string>;
   };
 };
 
@@ -5101,8 +5139,16 @@ export type ApiImportFairuPodcastMutation = {
     __typename: "FairuPodcastImport";
     id: string;
     status: string;
-    message: string | null;
+    source_url: string | null;
+    feed_url: string | null;
     channel_id: string | null;
+    message: string | null;
+    episodes_total: number | null;
+    episodes_queued: number | null;
+    episodes_skipped: number | null;
+    episodes_failed: number | null;
+    created_at: string | null;
+    updated_at: string | null;
   } | null;
 };
 
@@ -5985,6 +6031,8 @@ export type ApiFairuFileQuery = {
   fairuFile: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -5999,6 +6047,8 @@ export type ApiFairuFileByPathQuery = {
   fairuFileByPath: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6013,6 +6063,8 @@ export type ApiFairuFileByFingerprintQuery = {
   fairuFileByFingerprint: {
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6035,6 +6087,8 @@ export type ApiFairuSearchQuery = {
     data: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6059,6 +6113,7 @@ export type ApiFairuFileCommentsQuery = {
   fairuFileComments: Array<{
     __typename: "FairuFileComment";
     id: string;
+    file_id: string;
   }> | null;
 };
 
@@ -6071,6 +6126,8 @@ export type ApiFairuMultipleFilesQuery = {
   fairuMultipleFiles: Array<{
     __typename: "FairuAsset";
     id: string;
+    mime: string | null;
+    size: number | null;
     name: string | null;
     url: string | null;
   } | null> | null;
@@ -6100,6 +6157,8 @@ export type ApiFairuFilesQuery = {
     data: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6181,6 +6240,8 @@ export type ApiFairuGalleryQuery = {
     items: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6209,6 +6270,8 @@ export type ApiFairuGalleriesQuery = {
       items: Array<{
         __typename: "FairuAsset";
         id: string;
+        mime: string | null;
+        size: number | null;
         name: string | null;
         url: string | null;
       }> | null;
@@ -6462,6 +6525,8 @@ export type ApiFairuFilesByMetadataQuery = {
     data: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6515,6 +6580,8 @@ export type ApiFairuFilesByTagQuery = {
     data: Array<{
       __typename: "FairuAsset";
       id: string;
+      mime: string | null;
+      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6922,13 +6989,27 @@ export type ApiFairuPublicRadioStationQuery = {
     __typename: "FairuRadioStation";
     id: string;
     name: string;
+    description: string | null;
     url: string;
+    website: string | null;
+    logo: string | null;
+    cover: string | null;
+    accent: string | null;
+    publicDesign: {
+      __typename: "FairuChannelPublicDesign";
+      background: string | null;
+      surface: string | null;
+      accent: string | null;
+      border: string | null;
+      border_width: number | null;
+      radius: number | null;
+    } | null;
     radio: {
       __typename: "FairuVideoChannelRadio";
       id: string;
+      channel_id: string;
       name: string;
       status: string;
-      channel_id: string;
       revision: number;
       program_revision: number;
       program_update: string | null;
@@ -6949,14 +7030,37 @@ export type ApiFairuPublicRadioStationQuery = {
       expires_at: string | null;
       items: Array<{
         __typename: "FairuRadioTrack";
-        title: string;
-        duration_seconds: number;
         episode_id: string | null;
         kind: string;
+        title: string;
         artwork_url: string | null;
         offset_seconds: number;
+        duration_seconds: number;
       }>;
     } | null;
+  } | null;
+};
+
+export type ApiFairuPodcastImportQueryVariables = Exact<{
+  id: Scalars["ID"]["input"];
+}>;
+
+export type ApiFairuPodcastImportQuery = {
+  __typename: "Query";
+  fairuPodcastImport: {
+    __typename: "FairuPodcastImport";
+    id: string;
+    status: string;
+    source_url: string | null;
+    feed_url: string | null;
+    channel_id: string | null;
+    message: string | null;
+    episodes_total: number | null;
+    episodes_queued: number | null;
+    episodes_skipped: number | null;
+    episodes_failed: number | null;
+    created_at: string | null;
+    updated_at: string | null;
   } | null;
 };
 
@@ -6970,7 +7074,54 @@ export type ApiFairuVideoChannelQuery = {
     __typename: "FairuVideoChannel";
     id: string;
     name: string | null;
+    slug: string | null;
     kind: string | null;
+    description: string | null;
+    playlist_enabled: boolean;
+    playlist_shuffle: boolean;
+    auto_sync: boolean;
+    auto_import_files: boolean;
+    radio_settings: any | null;
+    ad_clips: any | null;
+    episodes: Array<{
+      __typename: "FairuVideoChannelEpisode";
+      id: string;
+      title: string | null;
+      description: string | null;
+      asset: {
+        __typename: "FairuAsset";
+        id: string;
+        name: string | null;
+        mime: string | null;
+        url: string | null;
+      } | null;
+      cover_image: {
+        __typename: "FairuAsset";
+        id: string;
+        url: string | null;
+      } | null;
+      advertising: {
+        __typename: "FairuEpisodeAdvertising";
+        vmap: string | null;
+        preRoll: string | null;
+        midRolls: Array<{
+          __typename: "FairuEpisodeAdTag";
+          at: number;
+          tagUrl: string;
+        }>;
+        clips: Array<{
+          __typename: "FairuResolvedAdClip";
+          id: string;
+          title: string;
+          src: string;
+          position: string;
+          time: number;
+          duration: number;
+          skip_after: number | null;
+          click_url: string | null;
+        }> | null;
+      } | null;
+    }> | null;
   } | null;
 };
 
@@ -7139,7 +7290,53 @@ export type ApiFairuPublicVideoChannelQuery = {
     __typename: "FairuVideoChannel";
     id: string;
     name: string | null;
+    slug: string | null;
     kind: string | null;
+    description: string | null;
+    cover_image: {
+      __typename: "FairuAsset";
+      id: string;
+      url: string | null;
+    } | null;
+    episodes: Array<{
+      __typename: "FairuVideoChannelEpisode";
+      id: string;
+      title: string | null;
+      description: string | null;
+      asset: {
+        __typename: "FairuAsset";
+        id: string;
+        name: string | null;
+        mime: string | null;
+        url: string | null;
+      } | null;
+      cover_image: {
+        __typename: "FairuAsset";
+        id: string;
+        url: string | null;
+      } | null;
+      advertising: {
+        __typename: "FairuEpisodeAdvertising";
+        vmap: string | null;
+        preRoll: string | null;
+        midRolls: Array<{
+          __typename: "FairuEpisodeAdTag";
+          at: number;
+          tagUrl: string;
+        }>;
+        clips: Array<{
+          __typename: "FairuResolvedAdClip";
+          id: string;
+          title: string;
+          src: string;
+          position: string;
+          time: number;
+          duration: number;
+          skip_after: number | null;
+          click_url: string | null;
+        }> | null;
+      } | null;
+    }> | null;
   } | null;
 };
 
@@ -9602,6 +9799,7 @@ export const ApiCreateFairuTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuTenant" },
@@ -9618,8 +9816,10 @@ export const ApiCreateFairuTenantDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "api_key" } },
               ],
             },
           },
@@ -9784,6 +9984,7 @@ export const ApiUpdateFairuTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuTenant" },
@@ -9936,6 +10137,7 @@ export const ApiUpdateFairuTenantDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -10049,6 +10251,7 @@ export const ApiCreateFairuUploadLinkDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuUploadLink" },
@@ -10145,7 +10348,9 @@ export const ApiCreateFairuUploadLinkDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
               ],
             },
           },
@@ -10236,6 +10441,7 @@ export const ApiInitFairuMultipartUploadDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "initFairuMultipartUpload" },
@@ -10308,6 +10514,7 @@ export const ApiInitFairuMultipartUploadDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
               ],
             },
@@ -10368,6 +10575,7 @@ export const ApiGetFairuMultipartPartUrlDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "getFairuMultipartPartUrl" },
@@ -10469,6 +10677,7 @@ export const ApiCompleteFairuMultipartUploadDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "completeFairuMultipartUpload" },
@@ -10501,7 +10710,9 @@ export const ApiCompleteFairuMultipartUploadDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
               ],
             },
           },
@@ -10550,6 +10761,7 @@ export const ApiAbortFairuMultipartUploadDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "abortFairuMultipartUpload" },
@@ -10603,6 +10815,7 @@ export const ApiCreateFairuGalleryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuGallery" },
@@ -10619,6 +10832,7 @@ export const ApiCreateFairuGalleryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 {
@@ -10627,7 +10841,13 @@ export const ApiCreateFairuGalleryDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -10667,6 +10887,7 @@ export const ApiUpdateFairuGalleryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuGallery" },
@@ -10683,6 +10904,7 @@ export const ApiUpdateFairuGalleryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 {
@@ -10691,7 +10913,13 @@ export const ApiUpdateFairuGalleryDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -10728,6 +10956,7 @@ export const ApiDeleteFairuGalleryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuGallery" },
@@ -10770,6 +10999,7 @@ export const ApiCreateFairuGalleryShareLinkDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuGalleryShareLink" },
@@ -10815,6 +11045,7 @@ export const ApiCreateFairuSubTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuSubTenant" },
@@ -10831,8 +11062,10 @@ export const ApiCreateFairuSubTenantDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "api_key" } },
               ],
             },
           },
@@ -10864,6 +11097,7 @@ export const ApiDetachFairuSubTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "detachFairuSubTenant" },
@@ -10880,6 +11114,7 @@ export const ApiDetachFairuSubTenantDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -10913,6 +11148,7 @@ export const ApiDeleteFairuSubTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuSubTenant" },
@@ -10958,6 +11194,7 @@ export const ApiCreateFairuDiskDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuDisk" },
@@ -10974,6 +11211,7 @@ export const ApiCreateFairuDiskDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11010,6 +11248,7 @@ export const ApiUpdateFairuDiskDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuDisk" },
@@ -11026,6 +11265,7 @@ export const ApiUpdateFairuDiskDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11059,6 +11299,7 @@ export const ApiDeleteFairuDiskDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuDisk" },
@@ -11104,6 +11345,7 @@ export const ApiCreateFairuBackupDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuBackup" },
@@ -11120,6 +11362,7 @@ export const ApiCreateFairuBackupDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11156,6 +11399,7 @@ export const ApiUpdateFairuBackupDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuBackup" },
@@ -11172,6 +11416,7 @@ export const ApiUpdateFairuBackupDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11205,6 +11450,7 @@ export const ApiDeleteFairuBackupDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuBackup" },
@@ -11250,6 +11496,7 @@ export const ApiCreateFairuRoleDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuRole" },
@@ -11266,6 +11513,7 @@ export const ApiCreateFairuRoleDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11302,6 +11550,7 @@ export const ApiUpdateFairuRoleDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuRole" },
@@ -11318,6 +11567,7 @@ export const ApiUpdateFairuRoleDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -11351,6 +11601,7 @@ export const ApiDeleteFairuRoleDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuRole" },
@@ -11407,6 +11658,7 @@ export const ApiInviteFairuUserDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "inviteFairuUser" },
@@ -11457,6 +11709,7 @@ export const ApiDeleteFairuUserDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuUser" },
@@ -11502,6 +11755,7 @@ export const ApiCreateFairuWorkflowDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuWorkflow" },
@@ -11518,6 +11772,7 @@ export const ApiCreateFairuWorkflowDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -11555,6 +11810,7 @@ export const ApiUpdateFairuWorkflowDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuWorkflow" },
@@ -11571,6 +11827,7 @@ export const ApiUpdateFairuWorkflowDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -11605,6 +11862,7 @@ export const ApiDeleteFairuWorkflowDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuWorkflow" },
@@ -11650,6 +11908,7 @@ export const ApiCreateFairuWebhookDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuWebhook" },
@@ -11666,6 +11925,7 @@ export const ApiCreateFairuWebhookDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
@@ -11703,6 +11963,7 @@ export const ApiUpdateFairuWebhookDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuWebhook" },
@@ -11719,6 +11980,7 @@ export const ApiUpdateFairuWebhookDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
@@ -11762,6 +12024,7 @@ export const ApiDeleteFairuWebhooksDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuWebhooks" },
@@ -11807,6 +12070,7 @@ export const ApiUpdateFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuFile" },
@@ -11823,7 +12087,10 @@ export const ApiUpdateFairuFileDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -11857,6 +12124,7 @@ export const ApiArchiveFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "archiveFairuFile" },
@@ -11873,7 +12141,10 @@ export const ApiArchiveFairuFileDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -11907,6 +12178,7 @@ export const ApiDeleteFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuFile" },
@@ -11949,6 +12221,7 @@ export const ApiBlockFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blockFairuFile" },
@@ -11991,6 +12264,7 @@ export const ApiUnblockFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "unblockFairuFile" },
@@ -12044,6 +12318,7 @@ export const ApiRenameFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "renameFairuFile" },
@@ -12068,7 +12343,10 @@ export const ApiRenameFairuFileDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -12110,6 +12388,7 @@ export const ApiMoveFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "moveFairuFile" },
@@ -12168,6 +12447,7 @@ export const ApiMoveFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "moveFairuFolder" },
@@ -12226,6 +12506,7 @@ export const ApiDuplicateFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "duplicateFairuFile" },
@@ -12276,6 +12557,7 @@ export const ApiRedownloadFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "redownloadFairuFile" },
@@ -12318,6 +12600,7 @@ export const ApiReplaceFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "replaceFairuFile" },
@@ -12334,7 +12617,9 @@ export const ApiReplaceFairuFileDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
               ],
             },
           },
@@ -12369,6 +12654,7 @@ export const ApiCreateFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuFolder" },
@@ -12385,6 +12671,7 @@ export const ApiCreateFairuFolderDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12421,6 +12708,7 @@ export const ApiUpdateFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuFolder" },
@@ -12437,6 +12725,7 @@ export const ApiUpdateFairuFolderDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12470,6 +12759,7 @@ export const ApiDeleteFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuFolder" },
@@ -12523,6 +12813,7 @@ export const ApiRenameFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "renameFairuFolder" },
@@ -12547,6 +12838,7 @@ export const ApiRenameFairuFolderDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12580,6 +12872,7 @@ export const ApiCreateFairuFolderFtpDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuFolderFTP" },
@@ -12596,6 +12889,7 @@ export const ApiCreateFairuFolderFtpDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12632,6 +12926,7 @@ export const ApiCreateFairuCopyrightDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuCopyright" },
@@ -12648,6 +12943,7 @@ export const ApiCreateFairuCopyrightDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12684,6 +12980,7 @@ export const ApiUpdateFairuCopyrightDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuCopyright" },
@@ -12700,6 +12997,7 @@ export const ApiUpdateFairuCopyrightDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12749,6 +13047,7 @@ export const ApiDeleteFairuCopyrightDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuCopyright" },
@@ -12810,6 +13109,7 @@ export const ApiCreateFairuTagDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuTag" },
@@ -12826,6 +13126,7 @@ export const ApiCreateFairuTagDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12862,6 +13163,7 @@ export const ApiUpdateFairuTagDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuTag" },
@@ -12878,6 +13180,7 @@ export const ApiUpdateFairuTagDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -12911,6 +13214,7 @@ export const ApiDeleteFairuTagDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuTag" },
@@ -12956,6 +13260,7 @@ export const ApiCreateFairuLabelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuLabel" },
@@ -12972,6 +13277,7 @@ export const ApiCreateFairuLabelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13008,6 +13314,7 @@ export const ApiUpdateFairuLabelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuLabel" },
@@ -13024,6 +13331,7 @@ export const ApiUpdateFairuLabelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13057,6 +13365,7 @@ export const ApiDeleteFairuLabelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuLabel" },
@@ -13102,6 +13411,7 @@ export const ApiCreateFairuBlueprintDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuBlueprint" },
@@ -13118,6 +13428,7 @@ export const ApiCreateFairuBlueprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13154,6 +13465,7 @@ export const ApiUpdateFairuBlueprintDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuBlueprint" },
@@ -13170,6 +13482,7 @@ export const ApiUpdateFairuBlueprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13203,6 +13516,7 @@ export const ApiDeleteFairuBlueprintDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuBlueprint" },
@@ -13248,6 +13562,7 @@ export const ApiCreateFairuFieldsetDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuFieldset" },
@@ -13264,6 +13579,7 @@ export const ApiCreateFairuFieldsetDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13300,6 +13616,7 @@ export const ApiUpdateFairuFieldsetDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuFieldset" },
@@ -13316,6 +13633,7 @@ export const ApiUpdateFairuFieldsetDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13349,6 +13667,7 @@ export const ApiDeleteFairuFieldsetDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuFieldset" },
@@ -13394,6 +13713,7 @@ export const ApiCreateFairuFieldDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuField" },
@@ -13410,6 +13730,7 @@ export const ApiCreateFairuFieldDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13446,6 +13767,7 @@ export const ApiUpdateFairuFieldDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuField" },
@@ -13462,6 +13784,7 @@ export const ApiUpdateFairuFieldDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13495,6 +13818,7 @@ export const ApiDeleteFairuFieldDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuField" },
@@ -13540,6 +13864,7 @@ export const ApiCreateFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuCatalog" },
@@ -13556,6 +13881,7 @@ export const ApiCreateFairuCatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13592,6 +13918,7 @@ export const ApiUpdateFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuCatalog" },
@@ -13608,6 +13935,7 @@ export const ApiUpdateFairuCatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13641,6 +13969,7 @@ export const ApiPromoteFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "promoteFairuCatalog" },
@@ -13657,6 +13986,7 @@ export const ApiPromoteFairuCatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13690,6 +14020,7 @@ export const ApiSyncFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "syncFairuCatalog" },
@@ -13706,6 +14037,7 @@ export const ApiSyncFairuCatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -13739,6 +14071,7 @@ export const ApiDeleteFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuCatalog" },
@@ -13784,6 +14117,7 @@ export const ApiCreateFairuCatalogEntryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuCatalogEntry" },
@@ -13800,6 +14134,7 @@ export const ApiCreateFairuCatalogEntryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
               ],
             },
@@ -13835,6 +14170,7 @@ export const ApiUpdateFairuCatalogEntryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuCatalogEntry" },
@@ -13851,6 +14187,7 @@ export const ApiUpdateFairuCatalogEntryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
               ],
             },
@@ -13891,6 +14228,7 @@ export const ApiDeleteFairuCatalogEntryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuCatalogEntry" },
@@ -13970,6 +14308,7 @@ export const ApiUpdateFairuFilesMetadataDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuFilesMetadata" },
@@ -14037,6 +14376,7 @@ export const ApiSetFairuWatermarkDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "setFairuWatermark" },
@@ -14090,6 +14430,7 @@ export const ApiCreateFairuLicenseDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuLicense" },
@@ -14106,6 +14447,7 @@ export const ApiCreateFairuLicenseDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -14142,6 +14484,7 @@ export const ApiUpdateFairuLicenseDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuLicense" },
@@ -14158,6 +14501,7 @@ export const ApiUpdateFairuLicenseDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -14199,6 +14543,7 @@ export const ApiDeleteFairuLicenseDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuLicense" },
@@ -14252,6 +14597,7 @@ export const ApiCreateFairuPdfSignatureRequestDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuPdfSignatureRequest" },
@@ -14268,6 +14614,7 @@ export const ApiCreateFairuPdfSignatureRequestDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
               ],
@@ -14301,6 +14648,7 @@ export const ApiStartFairuPdfSignatureRequestDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "startFairuPdfSignatureRequest" },
@@ -14317,6 +14665,7 @@ export const ApiStartFairuPdfSignatureRequestDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
               ],
@@ -14350,6 +14699,7 @@ export const ApiCancelFairuPdfSignatureRequestDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "cancelFairuPdfSignatureRequest" },
@@ -14395,6 +14745,7 @@ export const ApiCreateFairuDmcaComplainDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuDmcaComplain" },
@@ -14440,6 +14791,7 @@ export const ApiUpdateFairuDmcaComplainDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuDmcaComplain" },
@@ -14456,6 +14808,7 @@ export const ApiUpdateFairuDmcaComplainDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -14507,6 +14860,7 @@ export const ApiCreateFairuFileAccessSignatureDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuFileAccessSignature" },
@@ -14531,6 +14885,9 @@ export const ApiCreateFairuFileAccessSignatureDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "file_id" } },
+                { kind: "Field", name: { kind: "Name", value: "signature" } },
                 { kind: "Field", name: { kind: "Name", value: "expires_at" } },
               ],
             },
@@ -14577,6 +14934,7 @@ export const ApiSetFairuFileVisibilityDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "setFairuFileVisibility" },
@@ -14601,7 +14959,10 @@ export const ApiSetFairuFileVisibilityDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -14660,6 +15021,7 @@ export const ApiCreateFairuRakuCredentialDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuRakuCredential" },
@@ -14692,8 +15054,19 @@ export const ApiCreateFairuRakuCredentialDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "access_key_id" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "secret_access_key" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "bucket" } },
+                { kind: "Field", name: { kind: "Name", value: "permissions" } },
               ],
             },
           },
@@ -14725,6 +15098,7 @@ export const ApiRevokeFairuRakuCredentialDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "revokeFairuRakuCredential" },
@@ -14767,6 +15141,7 @@ export const ApiDeleteFairuRakuCredentialDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuRakuCredential" },
@@ -14825,6 +15200,7 @@ export const ApiCreateFairuFolderUploadShareLinkDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuFolderUploadShareLink" },
@@ -14857,6 +15233,7 @@ export const ApiCreateFairuFolderUploadShareLinkDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
@@ -14957,6 +15334,7 @@ export const ApiFairuFileUrlByPathDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFileUrlByPath" },
@@ -15061,6 +15439,7 @@ export const ApiCreateFairuVideoChannelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuVideoChannel" },
@@ -15077,6 +15456,7 @@ export const ApiCreateFairuVideoChannelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -15125,6 +15505,7 @@ export const ApiUpdateFairuVideoChannelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuVideoChannel" },
@@ -15149,6 +15530,7 @@ export const ApiUpdateFairuVideoChannelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -15202,6 +15584,7 @@ export const ApiStartFairuVideoChannelPlaylistDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "startFairuVideoChannelPlaylist" },
@@ -15242,6 +15625,7 @@ export const ApiStartFairuVideoChannelPlaylistDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "loop" } },
                 { kind: "Field", name: { kind: "Name", value: "shuffle" } },
                 {
@@ -15270,6 +15654,10 @@ export const ApiStartFairuVideoChannelPlaylistDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "duration_seconds" },
@@ -15312,6 +15700,7 @@ export const ApiStopFairuVideoChannelPlaylistDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "stopFairuVideoChannelPlaylist" },
@@ -15371,6 +15760,7 @@ export const ApiStartFairuVideoChannelRadioDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "startFairuVideoChannelRadio" },
@@ -15395,6 +15785,7 @@ export const ApiStartFairuVideoChannelRadioDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -15456,6 +15847,10 @@ export const ApiStartFairuVideoChannelRadioDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
@@ -15541,6 +15936,7 @@ export const ApiControlFairuVideoChannelRadioDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "controlFairuVideoChannelRadio" },
@@ -15581,6 +15977,7 @@ export const ApiControlFairuVideoChannelRadioDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -15642,6 +16039,10 @@ export const ApiControlFairuVideoChannelRadioDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
@@ -15706,6 +16107,7 @@ export const ApiSyncFairuVideoChannelFilesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "syncFairuVideoChannelFiles" },
@@ -15784,6 +16186,7 @@ export const ApiUpdateFairuVideoChannelEpisodeDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "updateFairuVideoChannelEpisode" },
@@ -15816,6 +16219,7 @@ export const ApiUpdateFairuVideoChannelEpisodeDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "title" } },
               ],
@@ -15849,6 +16253,7 @@ export const ApiDeleteFairuVideoChannelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "deleteFairuVideoChannel" },
@@ -15908,6 +16313,7 @@ export const ApiCreateFairuVideoChannelSeasonDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuVideoChannelSeason" },
@@ -15932,6 +16338,7 @@ export const ApiCreateFairuVideoChannelSeasonDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -15982,6 +16389,7 @@ export const ApiCreateFairuVideoChannelEpisodeDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createFairuVideoChannelEpisode" },
@@ -16006,6 +16414,7 @@ export const ApiCreateFairuVideoChannelEpisodeDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "title" } },
               ],
@@ -16042,6 +16451,7 @@ export const ApiImportFairuPodcastDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "importFairuPodcast" },
@@ -16058,10 +16468,31 @@ export const ApiImportFairuPodcastDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
-                { kind: "Field", name: { kind: "Name", value: "message" } },
+                { kind: "Field", name: { kind: "Name", value: "source_url" } },
+                { kind: "Field", name: { kind: "Name", value: "feed_url" } },
                 { kind: "Field", name: { kind: "Name", value: "channel_id" } },
+                { kind: "Field", name: { kind: "Name", value: "message" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_total" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_queued" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_skipped" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_failed" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "created_at" } },
+                { kind: "Field", name: { kind: "Name", value: "updated_at" } },
               ],
             },
           },
@@ -16102,6 +16533,7 @@ export const ApiPurgeFairuCacheDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "purgeFairuCache" },
@@ -19992,6 +20424,7 @@ export const ApiFairuHealthCheckDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuHealthCheck" },
@@ -20020,6 +20453,7 @@ export const ApiFairuSupportedDomainsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuSupportedDomains" },
@@ -20042,12 +20476,14 @@ export const ApiFairuTenantDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuTenant" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -20078,6 +20514,7 @@ export const ApiFairuFileDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFile" },
@@ -20094,7 +20531,10 @@ export const ApiFairuFileDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20128,6 +20568,7 @@ export const ApiFairuFileByPathDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFileByPath" },
@@ -20144,7 +20585,10 @@ export const ApiFairuFileByPathDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20184,6 +20628,7 @@ export const ApiFairuFileByFingerprintDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFileByFingerprint" },
@@ -20200,7 +20645,10 @@ export const ApiFairuFileByFingerprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20295,6 +20743,7 @@ export const ApiFairuSearchDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuSearch" },
@@ -20359,13 +20808,20 @@ export const ApiFairuSearchDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -20377,6 +20833,10 @@ export const ApiFairuSearchDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -20426,6 +20886,7 @@ export const ApiFairuFileCommentsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFileComments" },
@@ -20442,7 +20903,9 @@ export const ApiFairuFileCommentsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "file_id" } },
               ],
             },
           },
@@ -20477,6 +20940,7 @@ export const ApiFairuMultipleFilesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuMultipleFiles" },
@@ -20493,7 +20957,10 @@ export const ApiFairuMultipleFilesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "mime" } },
+                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20536,6 +21003,7 @@ export const ApiFairuFilesTotalSizeDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFilesTotalSize" },
@@ -20610,6 +21078,7 @@ export const ApiFairuFilesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFiles" },
@@ -20658,13 +21127,20 @@ export const ApiFairuFilesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -20676,6 +21152,10 @@ export const ApiFairuFilesDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -20781,6 +21261,7 @@ export const ApiFairuFolderDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFolder" },
@@ -20853,6 +21334,7 @@ export const ApiFairuFolderDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
@@ -20872,6 +21354,10 @@ export const ApiFairuFolderDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -20924,6 +21410,7 @@ export const ApiFairuFolderByPathDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFolderByPath" },
@@ -20940,6 +21427,7 @@ export const ApiFairuFolderByPathDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -20981,6 +21469,7 @@ export const ApiFairuAllFilesFlatDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuAllFilesFlat" },
@@ -21037,6 +21526,7 @@ export const ApiFairuGalleryDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuGallery" },
@@ -21053,6 +21543,7 @@ export const ApiFairuGalleryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 {
@@ -21061,7 +21552,13 @@ export const ApiFairuGalleryDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -21160,6 +21657,7 @@ export const ApiFairuGalleriesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuGalleries" },
@@ -21232,12 +21730,17 @@ export const ApiFairuGalleriesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
@@ -21248,7 +21751,19 @@ export const ApiFairuGalleriesDocument = {
                           selections: [
                             {
                               kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
                               name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mime" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "size" },
                             },
                             {
                               kind: "Field",
@@ -21270,6 +21785,10 @@ export const ApiFairuGalleriesDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -21327,6 +21846,7 @@ export const ApiFairuCopyrightsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuCopyrights" },
@@ -21351,12 +21871,17 @@ export const ApiFairuCopyrightsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -21368,6 +21893,10 @@ export const ApiFairuCopyrightsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -21417,6 +21946,7 @@ export const ApiFairuCopyrightDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuCopyright" },
@@ -21433,6 +21963,7 @@ export const ApiFairuCopyrightDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -21479,6 +22010,7 @@ export const ApiFairuTagsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuTags" },
@@ -21511,12 +22043,17 @@ export const ApiFairuTagsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -21528,6 +22065,10 @@ export const ApiFairuTagsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -21567,12 +22108,14 @@ export const ApiFairuLabelsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuLabels" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -21600,6 +22143,7 @@ export const ApiFairuTagDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuTag" },
@@ -21616,6 +22160,7 @@ export const ApiFairuTagDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -21659,6 +22204,7 @@ export const ApiFairuBlueprintsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuBlueprints" },
@@ -21691,12 +22237,17 @@ export const ApiFairuBlueprintsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -21708,6 +22259,10 @@ export const ApiFairuBlueprintsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -21765,6 +22320,7 @@ export const ApiFairuBlueprintDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuBlueprint" },
@@ -21789,6 +22345,7 @@ export const ApiFairuBlueprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -21835,6 +22392,7 @@ export const ApiFairuFieldsetsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFieldsets" },
@@ -21867,12 +22425,17 @@ export const ApiFairuFieldsetsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -21884,6 +22447,10 @@ export const ApiFairuFieldsetsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -21941,6 +22508,7 @@ export const ApiFairuFieldsetDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFieldset" },
@@ -21965,6 +22533,7 @@ export const ApiFairuFieldsetDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -22020,6 +22589,7 @@ export const ApiFairuCatalogsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuCatalogs" },
@@ -22060,12 +22630,17 @@ export const ApiFairuCatalogsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -22077,6 +22652,10 @@ export const ApiFairuCatalogsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -22134,6 +22713,7 @@ export const ApiFairuCatalogDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuCatalog" },
@@ -22158,6 +22738,7 @@ export const ApiFairuCatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -22194,6 +22775,7 @@ export const ApiFairuFolderBlueprintsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFolderBlueprints" },
@@ -22330,6 +22912,7 @@ export const ApiFairuFilesByMetadataDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFilesByMetadata" },
@@ -22418,13 +23001,20 @@ export const ApiFairuFilesByMetadataDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -22436,6 +23026,10 @@ export const ApiFairuFilesByMetadataDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -22544,6 +23138,7 @@ export const ApiFairuMetadataFacetsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuMetadataFacets" },
@@ -22600,6 +23195,7 @@ export const ApiFairuMetadataFacetsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
@@ -22695,6 +23291,7 @@ export const ApiFairuFilesByTagDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuFilesByTag" },
@@ -22759,13 +23356,20 @@ export const ApiFairuFilesByTagDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -22777,6 +23381,10 @@ export const ApiFairuFilesByTagDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -22834,6 +23442,7 @@ export const ApiFairuLicensesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuLicenses" },
@@ -22858,12 +23467,17 @@ export const ApiFairuLicensesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -22875,6 +23489,10 @@ export const ApiFairuLicensesDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -22924,6 +23542,7 @@ export const ApiFairuLicenseDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuLicense" },
@@ -22940,6 +23559,7 @@ export const ApiFairuLicenseDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -22978,6 +23598,7 @@ export const ApiFairuWorkflowsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuWorkflows" },
@@ -23002,12 +23623,17 @@ export const ApiFairuWorkflowsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
@@ -23023,6 +23649,10 @@ export const ApiFairuWorkflowsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23075,6 +23705,7 @@ export const ApiFairuWorkflowDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuWorkflow" },
@@ -23091,6 +23722,7 @@ export const ApiFairuWorkflowDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -23130,6 +23762,7 @@ export const ApiFairuUsersDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuUsers" },
@@ -23154,12 +23787,17 @@ export const ApiFairuUsersDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
@@ -23175,6 +23813,10 @@ export const ApiFairuUsersDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23224,6 +23866,7 @@ export const ApiFairuUserDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuUser" },
@@ -23240,6 +23883,7 @@ export const ApiFairuUserDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -23276,6 +23920,7 @@ export const ApiFairuRolesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuRoles" },
@@ -23300,12 +23945,17 @@ export const ApiFairuRolesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -23317,6 +23967,10 @@ export const ApiFairuRolesDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23366,6 +24020,7 @@ export const ApiFairuRoleDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuRole" },
@@ -23382,6 +24037,7 @@ export const ApiFairuRoleDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -23417,6 +24073,7 @@ export const ApiFairuDisksDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuDisks" },
@@ -23441,12 +24098,17 @@ export const ApiFairuDisksDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -23458,6 +24120,10 @@ export const ApiFairuDisksDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23507,6 +24173,7 @@ export const ApiFairuDiskDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuDisk" },
@@ -23523,6 +24190,7 @@ export const ApiFairuDiskDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -23553,6 +24221,7 @@ export const ApiFairuDiskStatusDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuDiskStatus" },
@@ -23569,6 +24238,7 @@ export const ApiFairuDiskStatusDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
               ],
             },
@@ -23606,6 +24276,7 @@ export const ApiFairuBackupsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuBackups" },
@@ -23630,12 +24301,17 @@ export const ApiFairuBackupsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
@@ -23647,6 +24323,10 @@ export const ApiFairuBackupsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23699,6 +24379,7 @@ export const ApiFairuBackupDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuBackup" },
@@ -23715,6 +24396,7 @@ export const ApiFairuBackupDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -23750,6 +24432,7 @@ export const ApiFairuDmcasDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuDmcas" },
@@ -23774,12 +24457,17 @@ export const ApiFairuDmcasDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
@@ -23795,6 +24483,10 @@ export const ApiFairuDmcasDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -23844,6 +24536,7 @@ export const ApiFairuDmcaDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuDmca" },
@@ -23860,6 +24553,7 @@ export const ApiFairuDmcaDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -23881,12 +24575,14 @@ export const ApiFairuRakuCredentialsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuRakuCredentials" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "expires_at" } },
@@ -23926,6 +24622,7 @@ export const ApiFairuWebhooksDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuWebhooks" },
@@ -23950,12 +24647,17 @@ export const ApiFairuWebhooksDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
@@ -23968,6 +24670,10 @@ export const ApiFairuWebhooksDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -24020,6 +24726,7 @@ export const ApiFairuWebhookDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuWebhook" },
@@ -24036,6 +24743,7 @@ export const ApiFairuWebhookDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
@@ -24060,12 +24768,14 @@ export const ApiFairuSubTenantsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuSubTenants" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
@@ -24112,6 +24822,7 @@ export const ApiFairuVideoChannelsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannels" },
@@ -24144,12 +24855,17 @@ export const ApiFairuVideoChannelsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -24162,6 +24878,10 @@ export const ApiFairuVideoChannelsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -24214,6 +24934,7 @@ export const ApiFairuPublicRadioStationDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuPublicRadioStation" },
@@ -24230,24 +24951,71 @@ export const ApiFairuPublicRadioStationDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "website" } },
+                { kind: "Field", name: { kind: "Name", value: "logo" } },
+                { kind: "Field", name: { kind: "Name", value: "cover" } },
+                { kind: "Field", name: { kind: "Name", value: "accent" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "publicDesign" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "background" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "surface" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "accent" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "border" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "border_width" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "radius" },
+                      },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "radio" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "channel_id" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "status" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channel_id" },
                       },
                       {
                         kind: "Field",
@@ -24326,11 +25094,7 @@ export const ApiFairuPublicRadioStationDocument = {
                           selections: [
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "title" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "duration_seconds" },
+                              name: { kind: "Name", value: "__typename" },
                             },
                             {
                               kind: "Field",
@@ -24342,11 +25106,19 @@ export const ApiFairuPublicRadioStationDocument = {
                             },
                             {
                               kind: "Field",
+                              name: { kind: "Name", value: "title" },
+                            },
+                            {
+                              kind: "Field",
                               name: { kind: "Name", value: "artwork_url" },
                             },
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "offset_seconds" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "duration_seconds" },
                             },
                           ],
                         },
@@ -24364,6 +25136,79 @@ export const ApiFairuPublicRadioStationDocument = {
 } as unknown as DocumentNode<
   ApiFairuPublicRadioStationQuery,
   ApiFairuPublicRadioStationQueryVariables
+>;
+export const ApiFairuPodcastImportDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ApiFairuPodcastImport" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "fairuPodcastImport" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "source_url" } },
+                { kind: "Field", name: { kind: "Name", value: "feed_url" } },
+                { kind: "Field", name: { kind: "Name", value: "channel_id" } },
+                { kind: "Field", name: { kind: "Name", value: "message" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_total" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_queued" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_skipped" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes_failed" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "created_at" } },
+                { kind: "Field", name: { kind: "Name", value: "updated_at" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ApiFairuPodcastImportQuery,
+  ApiFairuPodcastImportQueryVariables
 >;
 export const ApiFairuVideoChannelDocument = {
   kind: "Document",
@@ -24385,6 +25230,7 @@ export const ApiFairuVideoChannelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannel" },
@@ -24401,9 +25247,186 @@ export const ApiFairuVideoChannelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "playlist_enabled" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "playlist_shuffle" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "auto_sync" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "auto_import_files" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "radio_settings" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "ad_clips" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "asset" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mime" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "cover_image" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "advertising" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "vmap" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "preRoll" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "midRolls" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "__typename" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "at" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "tagUrl" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "clips" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "__typename" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "id" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "title" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "src" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "position" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "time" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "duration" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "skip_after" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "click_url" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -24438,6 +25461,7 @@ export const ApiFairuVideoChannelRadiosDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannelRadios" },
@@ -24454,6 +25478,7 @@ export const ApiFairuVideoChannelRadiosDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -24515,6 +25540,10 @@ export const ApiFairuVideoChannelRadiosDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
@@ -24567,6 +25596,7 @@ export const ApiFairuVideoChannelRadioDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannelRadio" },
@@ -24583,6 +25613,7 @@ export const ApiFairuVideoChannelRadioDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -24644,6 +25675,10 @@ export const ApiFairuVideoChannelRadioDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
@@ -24702,6 +25737,7 @@ export const ApiFairuPublicVideoChannelRadioDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuPublicVideoChannelRadio" },
@@ -24718,6 +25754,7 @@ export const ApiFairuPublicVideoChannelRadioDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
@@ -24779,6 +25816,10 @@ export const ApiFairuPublicVideoChannelRadioDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
@@ -24834,6 +25875,7 @@ export const ApiFairuVideoChannelBySlugDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannelBySlug" },
@@ -24850,6 +25892,7 @@ export const ApiFairuVideoChannelBySlugDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -24900,6 +25943,7 @@ export const ApiFairuVideoChannelScheduleDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuVideoChannelSchedule" },
@@ -24932,6 +25976,7 @@ export const ApiFairuVideoChannelScheduleDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "title" } },
               ],
@@ -24965,6 +26010,7 @@ export const ApiFairuPublicVideoChannelDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuPublicVideoChannel" },
@@ -24981,9 +26027,183 @@ export const ApiFairuPublicVideoChannelDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "cover_image" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "episodes" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "asset" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mime" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "cover_image" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "advertising" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "__typename" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "vmap" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "preRoll" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "midRolls" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "__typename" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "at" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "tagUrl" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "clips" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "__typename" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "id" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "title" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "src" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "position" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "time" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "duration" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "skip_after" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "click_url" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -25039,6 +26259,7 @@ export const ApiFairuPublicVideoChannelsDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuPublicVideoChannels" },
@@ -25079,12 +26300,17 @@ export const ApiFairuPublicVideoChannelsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "data" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -25097,6 +26323,10 @@ export const ApiFairuPublicVideoChannelsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
                       { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
@@ -25163,6 +26393,7 @@ export const ApiFairuPublicVideoChannelBySlugDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "fairuPublicVideoChannelBySlug" },
@@ -25187,6 +26418,7 @@ export const ApiFairuPublicVideoChannelBySlugDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "kind" } },
@@ -25233,6 +26465,7 @@ export const Api_EntitiesDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "_entities" },
@@ -25268,6 +26501,7 @@ export const Api_ServiceDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "_service" },

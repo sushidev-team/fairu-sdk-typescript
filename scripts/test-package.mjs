@@ -53,8 +53,9 @@ const invalid: ApiVariables<'controlFairuVideoChannelRadio'> = { id: 'fixture', 
   );
   if (checked.status !== 0) process.exit(checked.status ?? 1);
   const packed = spawnSync(
-    "npm",
+    process.env.npm_execpath ? process.execPath : "npm",
     [
+      ...(process.env.npm_execpath ? [process.env.npm_execpath] : []),
       "--cache=" + path.join(os.tmpdir(), "fairu-sdk-pack-cache"),
       "pack",
       "--dry-run",

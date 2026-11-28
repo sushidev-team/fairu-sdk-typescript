@@ -74,7 +74,9 @@ export interface UseCopyrightsOptions {
  * Result of the useCopyrights hook.
  */
 export interface UseCopyrightsResult {
-  copyrights: NonNullable<FairuCopyrightsQuery["fairuCopyrights"]>["data"];
+  copyrights: NonNullable<
+    NonNullable<FairuCopyrightsQuery["fairuCopyrights"]>["data"]
+  >;
   pagination: DefaultPaginator | null;
   fetching: boolean;
   error: FairuError | null;
@@ -114,9 +116,7 @@ export function useCopyrights(
   const pagination = result.data?.fairuCopyrights?.paginatorInfo ?? null;
 
   return {
-    copyrights: (result.data?.fairuCopyrights?.data ?? []) as NonNullable<
-      FairuCopyrightsQuery["fairuCopyrights"]
-    >["data"],
+    copyrights: result.data?.fairuCopyrights?.data ?? [],
     pagination,
     fetching: result.fetching,
     error,

@@ -99,7 +99,7 @@ Check out the complete example applications:
 
 ## Complete schema-backed API
 
-`@fairu/sdk/api` exposes typed documents and `createApiClient().execute(name, variables)` for every query and mutation in `schema/fairu.graphql` (166 roots). Existing hooks and vanilla helpers remain available. Input values stay variables; explicit `null`, `false`, and radio revisions are preserved.
+`@fairu/sdk/api` exposes typed documents and `createApiClient().execute(name, variables)` for every query and mutation in `schema/fairu.graphql` (167 roots). Existing hooks and vanilla helpers remain available. Input values stay variables; explicit `null`, `false`, and radio revisions are preserved.
 
 ```ts
 import { createApiClient } from '@fairu/sdk/api';
@@ -123,7 +123,7 @@ The snapshot includes the channel/radio additions from [fairu-app #728](https://
 
 `tests/mocks/fixtures/api.json` contains synthetic request/response fixtures for all roots. `tests/mocks/api.ts` supplies MSW handlers used by the SDK tests. They are test-only files, excluded from the published package, and contain no customer records or live credentials. Use the fixture pattern in your own tests; there is no production fake-client mode.
 
-To refresh against a reviewed schema, run `npm run schema:sync -- /path/to/schema.graphql`, update `schema/source.json`, then run tests, typecheck, lint and build. Generation is offline and deterministic; CI checks for drift. Run `npm run test:package` after building to check the published ESM/CommonJS exports and consumer types.
+To refresh against a reviewed schema, run `npm run schema:sync -- /path/to/schema.graphql /path/to/source-info.json`, supply its source repository and full commit in the metadata file, then run tests, typecheck, lint and build. Generation is offline and deterministic; CI checks for drift. Run `npm run test:package` after building to check the published ESM/CommonJS exports and consumer types.
 
 ## API Reference
 
@@ -473,3 +473,9 @@ import { UploadError } from '@fairu/sdk/upload';
 ## License
 
 MIT
+
+Schema refreshes are staged and validated before publishing artifacts. A failed refresh preserves the previous consistent snapshot. Identical query/mutation field names use qualified keys (`query.field` / `mutation.field`) instead of overwriting each other. Default provisioning selections retain one-time credentials; public channel reads include effective episode advertising plans.
+
+The schema executor conservatively invalidates its cached reads after mutations, including Boolean results. Repeated reads still hit the cache between mutations. Create a separate client per workspace/session; do not share an authenticated cache across users. Custom normalized caches remain responsible for their own mutation-update rules.
+
+Queued podcast imports can be read through `fairuPodcastImport(id:)` with channel-read permission in the same workspace; other-workspace and missing IDs both return null. Total-file-size results use a numeric scalar that supports sums beyond the GraphQL 32-bit integer range. Both depend on the matching #728 backend release.

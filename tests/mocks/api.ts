@@ -1,13 +1,18 @@
 import { graphql, HttpResponse } from "msw";
 import fixtures from "./fixtures/api.json";
 
-/** Synthetic responses only: no credentials, production identifiers or remote requests. */
+import operations from "../../schema/operations.json";
+const byOperation = new Map(
+  Object.entries(operations).map(([key, spec]) => [
+    spec.operationName,
+    fixtures[key as keyof typeof fixtures],
+  ]),
+);
+
+/** Synthetic responses only: no real credentials, customer identifiers or remote requests. */
 export const apiHandlers = [
   graphql.operation(({ operationName }) => {
-    if (!operationName?.startsWith("Api")) return;
-    const suffix = operationName.slice(3);
-    const name = suffix.charAt(0).toLowerCase() + suffix.slice(1);
-    const fixture = fixtures[name as keyof typeof fixtures];
+    const fixture = operationName ? byOperation.get(operationName) : undefined;
     if (fixture) return HttpResponse.json({ data: fixture.data });
   }),
 ];

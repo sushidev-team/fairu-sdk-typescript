@@ -4,7 +4,7 @@ import { getOperationAST, type DocumentNode } from "graphql";
 import { createFairuClient } from "./client/FairuClient";
 import type { FairuClientConfig } from "./client/config";
 import { FairuError } from "./errors";
-import { apiDocuments } from "./api-documents";
+import { apiDocuments, apiInvalidationTypenames } from "./api-documents";
 export { apiDocuments } from "./api-documents";
 
 export type ApiOperationName = keyof typeof apiDocuments;
@@ -24,13 +24,26 @@ export class ApiOperations {
     variables: ApiVariables<Name>,
   ): Promise<ApiResult<Name>> {
     const document: DocumentNode = apiDocuments[name];
+    // Conservative invalidation also covers Boolean/scalar mutation results.
+    const context = {
+      additionalTypenames:
+        getOperationAST(document)?.operation === "mutation"
+          ? [...apiInvalidationTypenames]
+          : ["FairuSdkRead"],
+    };
     const result =
       getOperationAST(document)?.operation === "mutation"
         ? await this.client
-            .mutation<ApiResult<Name>, ApiVariables<Name>>(document, variables)
+            .mutation<
+              ApiResult<Name>,
+              ApiVariables<Name>
+            >(document, variables, context)
             .toPromise()
         : await this.client
-            .query<ApiResult<Name>, ApiVariables<Name>>(document, variables)
+            .query<
+              ApiResult<Name>,
+              ApiVariables<Name>
+            >(document, variables, context)
             .toPromise();
     if (result.error) throw FairuError.fromCombinedError(result.error);
     if (!result.data) throw new FairuError("The API returned no data.");

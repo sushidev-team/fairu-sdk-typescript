@@ -151,3 +151,133 @@ it("surfaces permission failures without replaying a mutation", async () => {
   ).rejects.toThrow("Forbidden");
   expect(requests).toBe(1);
 });
+
+it("keeps cached reads until a scalar mutation invalidates them", async () => {
+  let reads = 0;
+  server.use(
+    graphql.operation(({ operationName }) => {
+      if (operationName === "ApiDeleteFairuFile")
+        return HttpResponse.json({ data: { deleteFairuFile: true } });
+      reads++;
+      return HttpResponse.json({
+        data: {
+          fairuFile: {
+            ...fixtures.fairuFile.data.fairuFile,
+            name: reads === 1 ? "Before deletion" : "Refetched",
+          },
+        },
+      });
+    }),
+  );
+  const client = createApiClient({ url: "https://example.test/graphql" });
+  const variables = { id: "00000000-0000-4000-8000-000000000001" };
+  await client.execute("fairuFile", variables);
+  await client.execute("fairuFile", variables);
+  expect(reads).toBe(1);
+  await client.execute("deleteFairuFile", variables);
+  const refreshed = await client.execute("fairuFile", variables);
+  expect(reads).toBe(2);
+  expect(refreshed.fairuFile?.name).toBe("Refetched");
+});
+
+it("authenticates an operation-specific forwarding transport", async () => {
+  const { createFairuClient } = await import("../../src/client/FairuClient");
+  const transport = vi.fn((input: RequestInfo | URL, options?: RequestInit) =>
+    fetch(input, options),
+  );
+  let authorization: string | null = null;
+  server.use(
+    graphql.operation(({ request }) => {
+      authorization = request.headers.get("authorization");
+      return HttpResponse.json({ data: fixtures.fairuFile.data });
+    }),
+  );
+  const client = createFairuClient({
+    url: "https://example.test/graphql",
+    getToken: async () => "test-forwarded",
+    cache: { enabled: false },
+  });
+  await client
+    .query(
+      apiDocuments.fairuFile,
+      { id: "00000000-0000-4000-8000-000000000001" },
+      { fetch: transport },
+    )
+    .toPromise();
+  expect(transport).toHaveBeenCalledOnce();
+  expect(authorization).toBe("Bearer test-forwarded");
+});
+
+it("keeps one-time creation credentials and effective public advertising in typed results", async () => {
+  const client = createApiClient({
+    url: "https://example.test/graphql",
+    cache: { enabled: false },
+  });
+  const created = await client.execute(
+    "createFairuTenant",
+    fixtures.createFairuTenant.variables,
+  );
+  expect(created.createFairuTenant.api_key).toBeTruthy();
+  const raku = await client.execute(
+    "createFairuRakuCredential",
+    fixtures.createFairuRakuCredential.variables,
+  );
+  expect(raku.createFairuRakuCredential?.secret_access_key).toBeTruthy();
+  const channel = await client.execute(
+    "fairuPublicVideoChannel",
+    fixtures.fairuPublicVideoChannel.variables,
+  );
+  expect(
+    channel.fairuPublicVideoChannel?.episodes?.[0].advertising?.clips?.[0].src,
+  ).toBeTruthy();
+  expect(
+    fixtures.fairuPublicVideoChannelRadio.data.fairuPublicVideoChannelRadio,
+  ).toMatchObject({ status: "playing", current_index: 0 });
+});
+
+it("reports an asynchronous credential-provider failure without sending a request", async () => {
+  let requests = 0;
+  server.use(
+    graphql.operation(() => {
+      requests++;
+      return HttpResponse.json({ data: fixtures.fairuFile.data });
+    }),
+  );
+  const client = createApiClient({
+    url: "https://example.test/graphql",
+    getToken: async () => {
+      throw new Error("Synthetic credential failure");
+    },
+    cache: { enabled: false },
+  });
+  await expect(
+    client.execute("fairuFile", { id: "00000000-0000-4000-8000-000000000001" }),
+  ).rejects.toThrow("Synthetic credential failure");
+  expect(requests).toBe(0);
+});
+
+it("invalidates reads made directly through an existing urql client as well", async () => {
+  const { createFairuClient } = await import("../../src/client/FairuClient");
+  const { ApiOperations } = await import("../../src/api");
+  let reads = 0;
+  server.use(
+    graphql.operation(({ operationName }) => {
+      if (operationName === "ApiDeleteFairuFile")
+        return HttpResponse.json({ data: { deleteFairuFile: true } });
+      reads++;
+      return HttpResponse.json({
+        data: { fairuFile: fixtures.fairuFile.data.fairuFile },
+      });
+    }),
+  );
+  const raw = createFairuClient({ url: "https://example.test/graphql" });
+  const legacy =
+    "query LegacyRead($id: ID!) { fairuFile(id: $id) { __typename id name } }";
+  const variables = { id: "00000000-0000-4000-8000-000000000001" };
+  await raw.query(legacy, variables).toPromise();
+  await raw.query(legacy, variables).toPromise();
+  expect(reads).toBe(1);
+  await new ApiOperations(raw).execute("deleteFairuFile", variables);
+  await raw.query(legacy, variables).toPromise();
+  expect(reads).toBe(2);
+});
