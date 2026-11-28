@@ -12,7 +12,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18, 20]
+        node-version: [22, 24, 26]
 
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,10 @@ jobs:
         run: npm ci
 
       - name: Generate GraphQL types
-        run: npm run codegen
+        run: npm run schema:sync
+
+      - name: Verify generated API is current
+        run: git diff --exit-code -- schema src/generated src/api-documents.ts src/graphql/operations tests/mocks/fixtures
 
       - name: Run linter
         run: npm run lint
@@ -40,3 +43,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify published package exports
+        run: npm run test:package

@@ -56,3 +56,6 @@ export {
 
 // Generated Types
 export type * from './generated/graphql';
+
+// Complete schema-backed operations, including radio and advertising.
+export { ApiOperations, createApiClient, apiDocuments, type ApiOperationName, type ApiVariables, type ApiResult } from './api';

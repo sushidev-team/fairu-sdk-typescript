@@ -60,8 +60,6 @@ mutation UpdateFairuTenant(
     custom_domain
     custom_domain_verified
     custom_domain_status
-    webhook_url
-    webhook_type
     updated_at
   }
 }

@@ -66,6 +66,16 @@
         "types": "./dist/fileproxy.d.cts",
         "default": "./dist/fileproxy.cjs"
       }
+    },
+    "./api": {
+      "import": {
+        "types": "./dist/api.d.ts",
+        "default": "./dist/api.js"
+      },
+      "require": {
+        "types": "./dist/api.d.cts",
+        "default": "./dist/api.cjs"
+      }
     }
   },
   "sideEffects": false,
@@ -76,7 +86,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build && tsc --emitDeclarationOnly",
+    "build": "vite build && tsc --emitDeclarationOnly && node scripts/package-types.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
@@ -88,7 +98,9 @@
     "typecheck": "tsc --noEmit",
     "codegen": "graphql-codegen --config codegen.ts",
     "codegen:watch": "graphql-codegen --config codegen.ts --watch",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "schema:sync": "node scripts/sync-api.mjs",
+    "test:package": "node scripts/test-package.mjs"
   },
   "peerDependencies": {
     "@urql/core": ">=5.0.0",
