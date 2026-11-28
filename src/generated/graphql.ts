@@ -3922,7 +3922,6 @@ export type ApiCreateFairuGalleryMutation = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -3943,7 +3942,6 @@ export type ApiUpdateFairuGalleryMutation = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -4212,7 +4210,6 @@ export type ApiUpdateFairuFileMutation = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4228,7 +4225,6 @@ export type ApiArchiveFairuFileMutation = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4272,7 +4268,6 @@ export type ApiRenameFairuFileMutation = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -4839,7 +4834,6 @@ export type ApiSetFairuFileVisibilityMutation = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6032,7 +6026,6 @@ export type ApiFairuFileQuery = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6048,7 +6041,6 @@ export type ApiFairuFileByPathQuery = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6064,7 +6056,6 @@ export type ApiFairuFileByFingerprintQuery = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null;
@@ -6088,7 +6079,6 @@ export type ApiFairuSearchQuery = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6127,7 +6117,6 @@ export type ApiFairuMultipleFilesQuery = {
     __typename: "FairuAsset";
     id: string;
     mime: string | null;
-    size: number | null;
     name: string | null;
     url: string | null;
   } | null> | null;
@@ -6158,7 +6147,6 @@ export type ApiFairuFilesQuery = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6241,7 +6229,6 @@ export type ApiFairuGalleryQuery = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6271,7 +6258,6 @@ export type ApiFairuGalleriesQuery = {
         __typename: "FairuAsset";
         id: string;
         mime: string | null;
-        size: number | null;
         name: string | null;
         url: string | null;
       }> | null;
@@ -6526,7 +6512,6 @@ export type ApiFairuFilesByMetadataQuery = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -6581,7 +6566,6 @@ export type ApiFairuFilesByTagQuery = {
       __typename: "FairuAsset";
       id: string;
       mime: string | null;
-      size: number | null;
       name: string | null;
       url: string | null;
     }> | null;
@@ -10847,7 +10831,6 @@ export const ApiCreateFairuGalleryDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -10919,7 +10902,6 @@ export const ApiUpdateFairuGalleryDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -12090,7 +12072,6 @@ export const ApiUpdateFairuFileDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -12144,7 +12125,6 @@ export const ApiArchiveFairuFileDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -12346,7 +12326,6 @@ export const ApiRenameFairuFileDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -14962,7 +14941,6 @@ export const ApiSetFairuFileVisibilityDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20534,7 +20512,6 @@ export const ApiFairuFileDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20588,7 +20565,6 @@ export const ApiFairuFileByPathDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20648,7 +20624,6 @@ export const ApiFairuFileByFingerprintDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -20821,7 +20796,6 @@ export const ApiFairuSearchDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -20960,7 +20934,6 @@ export const ApiFairuMultipleFilesDocument = {
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
-                { kind: "Field", name: { kind: "Name", value: "size" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -21140,7 +21113,6 @@ export const ApiFairuFilesDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -21558,7 +21530,6 @@ export const ApiFairuGalleryDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -21760,10 +21731,6 @@ export const ApiFairuGalleriesDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "mime" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "size" },
                             },
                             {
                               kind: "Field",
@@ -23014,7 +22981,6 @@ export const ApiFairuFilesByMetadataDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],
@@ -23369,7 +23335,6 @@ export const ApiFairuFilesByTagDocument = {
                       },
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "mime" } },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "url" } },
                     ],

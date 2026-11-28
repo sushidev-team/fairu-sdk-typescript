@@ -31,7 +31,7 @@
       "id": "ID!"
     },
     "required": ["id"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "fairuFileByPath": {
     "kind": "query",
@@ -41,7 +41,7 @@
       "path": "String!"
     },
     "required": ["path"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "fairuFileByFingerprint": {
     "kind": "query",
@@ -51,7 +51,7 @@
       "fingerprint": "String!"
     },
     "required": ["fingerprint"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "fairuSearch": {
     "kind": "query",
@@ -67,7 +67,7 @@
       "orderDirection": "FairuSortingDirection"
     },
     "required": ["search"],
-    "selection": "{ __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
   "fairuFileComments": {
     "kind": "query",
@@ -87,7 +87,7 @@
       "ids": "[ID!]"
     },
     "required": [],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "fairuFilesTotalSize": {
     "kind": "query",
@@ -111,7 +111,7 @@
       "filter": "FairuFolderFilter"
     },
     "required": [],
-    "selection": "{ __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
   "fairuFolder": {
     "kind": "query",
@@ -159,7 +159,7 @@
       "id": "ID!"
     },
     "required": ["id"],
-    "selection": "{ __typename id name items { __typename id mime size name url } }"
+    "selection": "{ __typename id name items { __typename id mime name url } }"
   },
   "fairuGalleries": {
     "kind": "query",
@@ -176,7 +176,7 @@
       "orderDirection": "String"
     },
     "required": ["tenants"],
-    "selection": "{ __typename data { __typename id name items { __typename id mime size name url } } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename id name items { __typename id mime name url } } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
   "fairuCopyrights": {
     "kind": "query",
@@ -326,7 +326,7 @@
       "orderDirection": "FairuSortingDirection"
     },
     "required": [],
-    "selection": "{ __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
   "fairuMetadataFacets": {
     "kind": "query",
@@ -357,7 +357,7 @@
       "orderDirection": "FairuSortingDirection"
     },
     "required": [],
-    "selection": "{ __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
   "fairuLicenses": {
     "kind": "query",
@@ -816,7 +816,7 @@
       "data": "FairuGalleryDTO!"
     },
     "required": ["data"],
-    "selection": "{ __typename id name items { __typename id mime size name url } }"
+    "selection": "{ __typename id name items { __typename id mime name url } }"
   },
   "updateFairuGallery": {
     "kind": "mutation",
@@ -826,7 +826,7 @@
       "data": "FairuGalleryDTO!"
     },
     "required": ["data"],
-    "selection": "{ __typename id name items { __typename id mime size name url } }"
+    "selection": "{ __typename id name items { __typename id mime name url } }"
   },
   "deleteFairuGallery": {
     "kind": "mutation",
@@ -1057,7 +1057,7 @@
       "data": "FairuFileDTO!"
     },
     "required": ["data"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "archiveFairuFile": {
     "kind": "mutation",
@@ -1067,7 +1067,7 @@
       "id": "ID!"
     },
     "required": ["id"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "deleteFairuFile": {
     "kind": "mutation",
@@ -1108,7 +1108,7 @@
       "name": "String!"
     },
     "required": ["id", "name"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "moveFairuFile": {
     "kind": "mutation",
@@ -1600,7 +1600,7 @@
       "private": "Boolean!"
     },
     "required": ["id", "private"],
-    "selection": "{ __typename id mime size name url }"
+    "selection": "{ __typename id mime name url }"
   },
   "createFairuRakuCredential": {
     "kind": "mutation",

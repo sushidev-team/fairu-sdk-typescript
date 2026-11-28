@@ -36,7 +36,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -52,7 +51,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -68,7 +66,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -93,7 +90,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -136,7 +132,6 @@
           "__typename": "FairuAsset",
           "id": "00000000-0000-4000-8000-000000000001",
           "mime": "Fixture mime",
-          "size": 1,
           "name": "Fixture name",
           "url": "https://example.test/url"
         }
@@ -169,7 +164,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -258,7 +252,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -291,7 +284,6 @@
                 "__typename": "FairuAsset",
                 "id": "00000000-0000-4000-8000-000000000001",
                 "mime": "Fixture mime",
-                "size": 1,
                 "name": "Fixture name",
                 "url": "https://example.test/url"
               }
@@ -571,7 +563,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -626,7 +617,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -1640,7 +1630,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -1663,7 +1652,6 @@
             "__typename": "FairuAsset",
             "id": "00000000-0000-4000-8000-000000000001",
             "mime": "Fixture mime",
-            "size": 1,
             "name": "Fixture name",
             "url": "https://example.test/url"
           }
@@ -1933,7 +1921,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -1949,7 +1936,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -1993,7 +1979,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }
@@ -2568,7 +2553,6 @@
         "__typename": "FairuAsset",
         "id": "00000000-0000-4000-8000-000000000001",
         "mime": "Fixture mime",
-        "size": 1,
         "name": "Fixture name",
         "url": "https://example.test/url"
       }

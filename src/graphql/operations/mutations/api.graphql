@@ -37,12 +37,12 @@ mutation ApiAbortFairuMultipartUpload($fileId: ID!, $uploadId: String!) {
 
 mutation ApiCreateFairuGallery($data: FairuGalleryDTO!) {
   __typename
-  createFairuGallery(data: $data) { __typename id name items { __typename id mime size name url } }
+  createFairuGallery(data: $data) { __typename id name items { __typename id mime name url } }
 }
 
 mutation ApiUpdateFairuGallery($data: FairuGalleryDTO!) {
   __typename
-  updateFairuGallery(data: $data) { __typename id name items { __typename id mime size name url } }
+  updateFairuGallery(data: $data) { __typename id name items { __typename id mime name url } }
 }
 
 mutation ApiDeleteFairuGallery($id: ID!) {
@@ -157,12 +157,12 @@ mutation ApiDeleteFairuWebhooks($ids: [ID!]!) {
 
 mutation ApiUpdateFairuFile($data: FairuFileDTO!) {
   __typename
-  updateFairuFile(data: $data) { __typename id mime size name url }
+  updateFairuFile(data: $data) { __typename id mime name url }
 }
 
 mutation ApiArchiveFairuFile($id: ID!) {
   __typename
-  archiveFairuFile(id: $id) { __typename id mime size name url }
+  archiveFairuFile(id: $id) { __typename id mime name url }
 }
 
 mutation ApiDeleteFairuFile($id: ID!) {
@@ -182,7 +182,7 @@ mutation ApiUnblockFairuFile($id: ID!) {
 
 mutation ApiRenameFairuFile($id: ID!, $name: String!) {
   __typename
-  renameFairuFile(id: $id, name: $name) { __typename id mime size name url }
+  renameFairuFile(id: $id, name: $name) { __typename id mime name url }
 }
 
 mutation ApiMoveFairuFile($id: ID!, $parent: ID) {
@@ -422,7 +422,7 @@ mutation ApiCreateFairuFileAccessSignature($ids: [ID!]!, $valid_for_minutes: Int
 
 mutation ApiSetFairuFileVisibility($id: ID!, $private: Boolean!) {
   __typename
-  setFairuFileVisibility(id: $id, private: $private) { __typename id mime size name url }
+  setFairuFileVisibility(id: $id, private: $private) { __typename id mime name url }
 }
 
 mutation ApiCreateFairuRakuCredential($name: String, $bucket: String, $permissions: [String!]!) {

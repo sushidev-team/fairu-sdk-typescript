@@ -17,22 +17,22 @@ query ApiFairuTenant {
 
 query ApiFairuFile($id: ID!) {
   __typename
-  fairuFile(id: $id) { __typename id mime size name url }
+  fairuFile(id: $id) { __typename id mime name url }
 }
 
 query ApiFairuFileByPath($path: String!) {
   __typename
-  fairuFileByPath(path: $path) { __typename id mime size name url }
+  fairuFileByPath(path: $path) { __typename id mime name url }
 }
 
 query ApiFairuFileByFingerprint($fingerprint: String!) {
   __typename
-  fairuFileByFingerprint(fingerprint: $fingerprint) { __typename id mime size name url }
+  fairuFileByFingerprint(fingerprint: $fingerprint) { __typename id mime name url }
 }
 
 query ApiFairuSearch($page: Int, $perPage: Int, $search: String!, $folders: [ID!], $includeDescendants: Boolean = true, $orderBy: String, $orderDirection: FairuSortingDirection) {
   __typename
-  fairuSearch(page: $page, perPage: $perPage, search: $search, folders: $folders, includeDescendants: $includeDescendants, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+  fairuSearch(page: $page, perPage: $perPage, search: $search, folders: $folders, includeDescendants: $includeDescendants, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
 }
 
 query ApiFairuFileComments($file: ID!) {
@@ -42,7 +42,7 @@ query ApiFairuFileComments($file: ID!) {
 
 query ApiFairuMultipleFiles($ids: [ID!]) {
   __typename
-  fairuMultipleFiles(ids: $ids) { __typename id mime size name url }
+  fairuMultipleFiles(ids: $ids) { __typename id mime name url }
 }
 
 query ApiFairuFilesTotalSize($ids: [ID!]!) {
@@ -52,7 +52,7 @@ query ApiFairuFilesTotalSize($ids: [ID!]!) {
 
 query ApiFairuFiles($page: Int, $perPage: Int, $folder: ID, $search: String, $filter: FairuFolderFilter) {
   __typename
-  fairuFiles(page: $page, perPage: $perPage, folder: $folder, search: $search, filter: $filter) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+  fairuFiles(page: $page, perPage: $perPage, folder: $folder, search: $search, filter: $filter) { __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
 }
 
 query ApiFairuFolder($page: Int, $perPage: Int, $folder: ID, $search: String, $globalSearch: Boolean, $orderBy: String, $orderDirection: FairuSortingDirection, $onlyFolder: Boolean) {
@@ -72,12 +72,12 @@ query ApiFairuAllFilesFlat($afterCursor: String, $limit: Int) {
 
 query ApiFairuGallery($id: ID!) {
   __typename
-  fairuGallery(id: $id) { __typename id name items { __typename id mime size name url } }
+  fairuGallery(id: $id) { __typename id name items { __typename id mime name url } }
 }
 
 query ApiFairuGalleries($tenants: [ID!]!, $page: Int, $perPage: Int, $from: String, $until: String, $search: String, $orderBy: String, $orderDirection: String) {
   __typename
-  fairuGalleries(tenants: $tenants, page: $page, perPage: $perPage, from: $from, until: $until, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id name items { __typename id mime size name url } } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+  fairuGalleries(tenants: $tenants, page: $page, perPage: $perPage, from: $from, until: $until, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id name items { __typename id mime name url } } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
 }
 
 query ApiFairuCopyrights($page: Int, $perPage: Int) {
@@ -142,7 +142,7 @@ query ApiFairuFolderBlueprints($folder: ID!) {
 
 query ApiFairuFilesByMetadata($filters: [FairuMetadataFilterInput!], $folder: ID, $folders: [ID!], $includeDescendants: Boolean = true, $onlyIncomplete: Boolean, $search: String, $page: Int, $perPage: Int, $orderBy: String, $orderDirection: FairuSortingDirection) {
   __typename
-  fairuFilesByMetadata(filters: $filters, folder: $folder, folders: $folders, includeDescendants: $includeDescendants, onlyIncomplete: $onlyIncomplete, search: $search, page: $page, perPage: $perPage, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+  fairuFilesByMetadata(filters: $filters, folder: $folder, folders: $folders, includeDescendants: $includeDescendants, onlyIncomplete: $onlyIncomplete, search: $search, page: $page, perPage: $perPage, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
 }
 
 query ApiFairuMetadataFacets($filters: [FairuMetadataFilterInput!], $folder: ID, $folders: [ID!], $includeDescendants: Boolean = true, $onlyIncomplete: Boolean, $search: String) {
@@ -152,7 +152,7 @@ query ApiFairuMetadataFacets($filters: [FairuMetadataFilterInput!], $folder: ID,
 
 query ApiFairuFilesByTag($tagIds: [ID!], $tagNames: [String!], $page: Int, $perPage: Int, $search: String, $orderBy: String, $orderDirection: FairuSortingDirection) {
   __typename
-  fairuFilesByTag(tagIds: $tagIds, tagNames: $tagNames, page: $page, perPage: $perPage, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+  fairuFilesByTag(tagIds: $tagIds, tagNames: $tagNames, page: $page, perPage: $perPage, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
 }
 
 query ApiFairuLicenses($page: Int, $perPage: Int) {
