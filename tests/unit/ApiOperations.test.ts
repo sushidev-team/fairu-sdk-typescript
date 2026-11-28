@@ -5,6 +5,7 @@ import {
   getOperationAST,
   getVariableValues,
   validate,
+  executeSync,
 } from "graphql";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -280,4 +281,24 @@ it("invalidates reads made directly through an existing urql client as well", as
   await new ApiOperations(raw).execute("deleteFairuFile", variables);
   await raw.query(legacy, variables).toPromise();
   expect(reads).toBe(2);
+});
+
+it("reads basic metadata for large assets without a 32-bit size serialization failure", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const result = executeSync({
+    schema,
+    document: apiDocuments.fairuFile,
+    variableValues: { id },
+    rootValue: {
+      fairuFile: {
+        id,
+        name: "large.mp4",
+        mime: "video/mp4",
+        url: "https://example.test/large.mp4",
+        size: 3221225472,
+      },
+    },
+  });
+  expect(result.errors).toBeUndefined();
+  expect(result.data?.fairuFile).toMatchObject({ id, name: "large.mp4" });
 });
