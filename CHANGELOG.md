@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/sushidev-team/fairu-sdk-typescript/compare/v1.0.1...v1.1.0) (2026-11-28)
+
+
+### Features
+
+* sync complete Fairu API with test-only fixtures ([c11c153](https://github.com/sushidev-team/fairu-sdk-typescript/commit/c11c15389e29fcd05fa13eac5fd624057c9f0947))
+* synchronize complete Fairu API and offline contract fixtures ([aecec5d](https://github.com/sushidev-team/fairu-sdk-typescript/commit/aecec5df545a7ed0d646f5aed1c4be67874543bf))
+
+
+### Bug Fixes
+
+* complete playback data and harden SDK auth, caching and generation ([64401fe](https://github.com/sushidev-team/fairu-sdk-typescript/commit/64401fe2de1ca6ce36a1b17e99d082f7285da490))
+
 ## [1.0.1](https://github.com/sushidev-team/fairu-sdk-typescript/compare/v1.0.0...v1.0.1) (2026-01-05)
 
 
