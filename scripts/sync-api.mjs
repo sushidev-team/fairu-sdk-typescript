@@ -61,7 +61,6 @@ function selection(type, depth = 0) {
     "file_id",
     "signature",
     "mime",
-    "size",
     "name",
     "title",
     "status",
