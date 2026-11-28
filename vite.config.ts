@@ -20,6 +20,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
+        api: path.resolve(__dirname, 'src/api.ts'),
         react: path.resolve(__dirname, 'src/react.ts'),
         vanilla: path.resolve(__dirname, 'src/vanilla.ts'),
         fragments: path.resolve(__dirname, 'src/fragments/index.ts'),

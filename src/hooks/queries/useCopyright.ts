@@ -1,28 +1,27 @@
-import { useMemo } from 'react';
-import { useQuery, type UseQueryArgs } from 'urql';
+import { useMemo } from "react";
+import { useQuery, type UseQueryArgs } from "urql";
 import {
   FairuCopyrightDocument,
   FairuCopyrightsDocument,
   type FairuCopyrightQuery,
   type FairuCopyrightsQuery,
-  type FairuCopyright,
   type DefaultPaginator,
-} from '../../generated/graphql';
-import { FairuError } from '../../errors';
+} from "../../generated/graphql";
+import { FairuError } from "../../errors";
 
 /**
  * Options for the useCopyright hook.
  */
 export interface UseCopyrightOptions {
   pause?: boolean;
-  requestPolicy?: UseQueryArgs['requestPolicy'];
+  requestPolicy?: UseQueryArgs["requestPolicy"];
 }
 
 /**
  * Result of the useCopyright hook.
  */
 export interface UseCopyrightResult {
-  copyright: FairuCopyright | null;
+  copyright: FairuCopyrightQuery["fairuCopyright"];
   fetching: boolean;
   error: FairuError | null;
   stale: boolean;
@@ -34,9 +33,9 @@ export interface UseCopyrightResult {
  */
 export function useCopyright(
   id: string | null | undefined,
-  options: UseCopyrightOptions = {}
+  options: UseCopyrightOptions = {},
 ): UseCopyrightResult {
-  const { pause = false, requestPolicy = 'cache-first' } = options;
+  const { pause = false, requestPolicy = "cache-first" } = options;
 
   const [result, reexecute] = useQuery<FairuCopyrightQuery>({
     query: FairuCopyrightDocument,
@@ -57,7 +56,7 @@ export function useCopyright(
     fetching: result.fetching,
     error,
     stale: result.stale,
-    refetch: () => reexecute({ requestPolicy: 'network-only' }),
+    refetch: () => reexecute({ requestPolicy: "network-only" }),
   };
 }
 
@@ -68,14 +67,14 @@ export interface UseCopyrightsOptions {
   page?: number;
   perPage?: number;
   pause?: boolean;
-  requestPolicy?: UseQueryArgs['requestPolicy'];
+  requestPolicy?: UseQueryArgs["requestPolicy"];
 }
 
 /**
  * Result of the useCopyrights hook.
  */
 export interface UseCopyrightsResult {
-  copyrights: FairuCopyright[];
+  copyrights: NonNullable<FairuCopyrightsQuery["fairuCopyrights"]>["data"];
   pagination: DefaultPaginator | null;
   fetching: boolean;
   error: FairuError | null;
@@ -89,13 +88,13 @@ export interface UseCopyrightsResult {
  * Hook for fetching a paginated list of copyrights.
  */
 export function useCopyrights(
-  options: UseCopyrightsOptions = {}
+  options: UseCopyrightsOptions = {},
 ): UseCopyrightsResult {
   const {
     page = 1,
     perPage = 20,
     pause = false,
-    requestPolicy = 'cache-first',
+    requestPolicy = "cache-first",
   } = options;
 
   const [result, reexecute] = useQuery<FairuCopyrightsQuery>({
@@ -115,13 +114,15 @@ export function useCopyrights(
   const pagination = result.data?.fairuCopyrights?.paginatorInfo ?? null;
 
   return {
-    copyrights: (result.data?.fairuCopyrights?.data ?? []) as FairuCopyright[],
+    copyrights: (result.data?.fairuCopyrights?.data ?? []) as NonNullable<
+      FairuCopyrightsQuery["fairuCopyrights"]
+    >["data"],
     pagination,
     fetching: result.fetching,
     error,
     stale: result.stale,
     hasMore: pagination?.hasMorePages ?? false,
     total: pagination?.total ?? 0,
-    refetch: () => reexecute({ requestPolicy: 'network-only' }),
+    refetch: () => reexecute({ requestPolicy: "network-only" }),
   };
 }

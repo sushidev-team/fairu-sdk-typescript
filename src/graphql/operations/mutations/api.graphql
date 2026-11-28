@@ -1,0 +1,413 @@
+# Generated from the checked-in Fairu schema. Run npm run schema:sync after updating it.
+
+mutation ApiCreateFairuTenant($name: String!) {
+  createFairuTenant(name: $name) { id name }
+}
+
+mutation ApiUpdateFairuTenant($name: String, $force_license: Boolean, $use_ai: Boolean, $use_ai_onupload: Boolean, $avatar_id: ID, $fallback_image_id: ID, $fallback_image_blocked_id: ID, $ai_language: String, $ai_nsfw: Boolean, $ai_blur_faces: Boolean, $force_file_alt: Boolean, $force_file_description: Boolean, $force_file_caption: Boolean, $force_file_copyright: Boolean, $force_file_policy: Boolean, $block_files_with_error: Boolean, $custom_domain: String, $hide_dotfiles: Boolean) {
+  updateFairuTenant(name: $name, force_license: $force_license, use_ai: $use_ai, use_ai_onupload: $use_ai_onupload, avatar_id: $avatar_id, fallback_image_id: $fallback_image_id, fallback_image_blocked_id: $fallback_image_blocked_id, ai_language: $ai_language, ai_nsfw: $ai_nsfw, ai_blur_faces: $ai_blur_faces, force_file_alt: $force_file_alt, force_file_description: $force_file_description, force_file_caption: $force_file_caption, force_file_copyright: $force_file_copyright, force_file_policy: $force_file_policy, block_files_with_error: $block_files_with_error, custom_domain: $custom_domain, hide_dotfiles: $hide_dotfiles) { id name }
+}
+
+mutation ApiCreateFairuUploadLink($type: FairuUploadType, $download_url: String, $folder: ID, $filename: String!, $id: ID, $fileSize: Int, $alt: String, $caption: String, $description: String, $focal_point: String, $copyright: String) {
+  createFairuUploadLink(type: $type, download_url: $download_url, folder: $folder, filename: $filename, id: $id, fileSize: $fileSize, alt: $alt, caption: $caption, description: $description, focal_point: $focal_point, copyright: $copyright) { id }
+}
+
+mutation ApiInitFairuMultipartUpload($filename: String!, $folder: ID, $fileSize: Int, $contentType: String, $alt: String, $caption: String, $description: String, $copyright: String) {
+  initFairuMultipartUpload(filename: $filename, folder: $folder, fileSize: $fileSize, contentType: $contentType, alt: $alt, caption: $caption, description: $description, copyright: $copyright) { id }
+}
+
+mutation ApiGetFairuMultipartPartUrl($fileId: ID!, $uploadId: String!, $partNumber: Int!) {
+  getFairuMultipartPartUrl(fileId: $fileId, uploadId: $uploadId, partNumber: $partNumber) { __typename }
+}
+
+mutation ApiCompleteFairuMultipartUpload($fileId: ID!, $uploadId: String!, $parts: [FairuMultipartPartInput!]!) {
+  completeFairuMultipartUpload(fileId: $fileId, uploadId: $uploadId, parts: $parts) { id }
+}
+
+mutation ApiAbortFairuMultipartUpload($fileId: ID!, $uploadId: String!) {
+  abortFairuMultipartUpload(fileId: $fileId, uploadId: $uploadId)
+}
+
+mutation ApiCreateFairuGallery($data: FairuGalleryDTO!) {
+  createFairuGallery(data: $data) { id name items { id name url } }
+}
+
+mutation ApiUpdateFairuGallery($data: FairuGalleryDTO!) {
+  updateFairuGallery(data: $data) { id name items { id name url } }
+}
+
+mutation ApiDeleteFairuGallery($id: ID!) {
+  deleteFairuGallery(id: $id)
+}
+
+mutation ApiCreateFairuGalleryShareLink($id: ID!) {
+  createFairuGalleryShareLink(id: $id)
+}
+
+mutation ApiCreateFairuSubTenant($name: String!) {
+  createFairuSubTenant(name: $name) { id name }
+}
+
+mutation ApiDetachFairuSubTenant($id: ID!) {
+  detachFairuSubTenant(id: $id) { id name }
+}
+
+mutation ApiDeleteFairuSubTenant($id: ID!) {
+  deleteFairuSubTenant(id: $id)
+}
+
+mutation ApiCreateFairuDisk($data: FairuDiskDTO!) {
+  createFairuDisk(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuDisk($data: FairuDiskDTO!) {
+  updateFairuDisk(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuDisk($id: ID!) {
+  deleteFairuDisk(id: $id)
+}
+
+mutation ApiCreateFairuBackup($data: FairuBackupDTO!) {
+  createFairuBackup(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuBackup($data: FairuBackupDTO!) {
+  updateFairuBackup(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuBackup($id: ID!) {
+  deleteFairuBackup(id: $id)
+}
+
+mutation ApiCreateFairuRole($data: FairuRoleDTO!) {
+  createFairuRole(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuRole($data: FairuRoleDTO!) {
+  updateFairuRole(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuRole($id: ID!) {
+  deleteFairuRole(id: $id)
+}
+
+mutation ApiInviteFairuUser($email: String!, $role: ID!) {
+  inviteFairuUser(email: $email, role: $role)
+}
+
+mutation ApiDeleteFairuUser($id: ID!) {
+  deleteFairuUser(id: $id)
+}
+
+mutation ApiCreateFairuWorkflow($data: FairuWorkflowDTO!) {
+  createFairuWorkflow(data: $data) { id name status }
+}
+
+mutation ApiUpdateFairuWorkflow($data: FairuWorkflowDTO!) {
+  updateFairuWorkflow(data: $data) { id name status }
+}
+
+mutation ApiDeleteFairuWorkflow($id: ID!) {
+  deleteFairuWorkflow(id: $id)
+}
+
+mutation ApiCreateFairuWebhook($data: FairuWebhookDTO!) {
+  createFairuWebhook(data: $data) { id name url }
+}
+
+mutation ApiUpdateFairuWebhook($data: FairuWebhookDTO!) {
+  updateFairuWebhook(data: $data) { id name url }
+}
+
+mutation ApiDeleteFairuWebhooks($ids: [ID!]!) {
+  deleteFairuWebhooks(ids: $ids)
+}
+
+mutation ApiUpdateFairuFile($data: FairuFileDTO!) {
+  updateFairuFile(data: $data) { id name url }
+}
+
+mutation ApiArchiveFairuFile($id: ID!) {
+  archiveFairuFile(id: $id) { id name url }
+}
+
+mutation ApiDeleteFairuFile($id: ID!) {
+  deleteFairuFile(id: $id)
+}
+
+mutation ApiBlockFairuFile($id: ID!) {
+  blockFairuFile(id: $id)
+}
+
+mutation ApiUnblockFairuFile($id: ID!) {
+  unblockFairuFile(id: $id)
+}
+
+mutation ApiRenameFairuFile($id: ID!, $name: String!) {
+  renameFairuFile(id: $id, name: $name) { id name url }
+}
+
+mutation ApiMoveFairuFile($id: ID!, $parent: ID) {
+  moveFairuFile(id: $id, parent: $parent)
+}
+
+mutation ApiMoveFairuFolder($id: ID!, $parent: ID) {
+  moveFairuFolder(id: $id, parent: $parent)
+}
+
+mutation ApiDuplicateFairuFile($id: ID!, $parent: ID) {
+  duplicateFairuFile(id: $id, parent: $parent)
+}
+
+mutation ApiRedownloadFairuFile($id: ID!) {
+  redownloadFairuFile(id: $id)
+}
+
+mutation ApiReplaceFairuFile($id: ID!) {
+  replaceFairuFile(id: $id) { id }
+}
+
+mutation ApiCreateFairuFolder($data: FairuFolderDTO!) {
+  createFairuFolder(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuFolder($data: FairuFolderDTO!) {
+  updateFairuFolder(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuFolder($id: ID!) {
+  deleteFairuFolder(id: $id)
+}
+
+mutation ApiRenameFairuFolder($id: ID!, $name: String!) {
+  renameFairuFolder(id: $id, name: $name) { id name }
+}
+
+mutation ApiCreateFairuFolderFTP($id: ID!) {
+  createFairuFolderFTP(id: $id) { id name }
+}
+
+mutation ApiCreateFairuCopyright($data: FairuCopyrightDTO!) {
+  createFairuCopyright(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuCopyright($data: FairuCopyrightDTO!) {
+  updateFairuCopyright(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuCopyright($id: ID!, $deleteAssets: Boolean, $deleteLicenses: Boolean) {
+  deleteFairuCopyright(id: $id, deleteAssets: $deleteAssets, deleteLicenses: $deleteLicenses)
+}
+
+mutation ApiCreateFairuTag($data: FairuTagDTO!) {
+  createFairuTag(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuTag($data: FairuTagDTO!) {
+  updateFairuTag(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuTag($id: ID!) {
+  deleteFairuTag(id: $id)
+}
+
+mutation ApiCreateFairuLabel($data: FairuLabelDTO!) {
+  createFairuLabel(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuLabel($data: FairuLabelDTO!) {
+  updateFairuLabel(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuLabel($id: ID!) {
+  deleteFairuLabel(id: $id)
+}
+
+mutation ApiCreateFairuBlueprint($data: FairuBlueprintDTO!) {
+  createFairuBlueprint(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuBlueprint($data: FairuBlueprintDTO!) {
+  updateFairuBlueprint(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuBlueprint($id: ID!) {
+  deleteFairuBlueprint(id: $id)
+}
+
+mutation ApiCreateFairuFieldset($data: FairuFieldsetDTO!) {
+  createFairuFieldset(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuFieldset($data: FairuFieldsetDTO!) {
+  updateFairuFieldset(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuFieldset($id: ID!) {
+  deleteFairuFieldset(id: $id)
+}
+
+mutation ApiCreateFairuField($data: FairuFieldDTO!) {
+  createFairuField(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuField($data: FairuFieldDTO!) {
+  updateFairuField(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuField($id: ID!) {
+  deleteFairuField(id: $id)
+}
+
+mutation ApiCreateFairuCatalog($data: FairuCatalogDTO!) {
+  createFairuCatalog(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuCatalog($data: FairuCatalogDTO!) {
+  updateFairuCatalog(data: $data) { id name }
+}
+
+mutation ApiPromoteFairuCatalog($id: ID!) {
+  promoteFairuCatalog(id: $id) { id name }
+}
+
+mutation ApiSyncFairuCatalog($id: ID!) {
+  syncFairuCatalog(id: $id) { id name }
+}
+
+mutation ApiDeleteFairuCatalog($id: ID!) {
+  deleteFairuCatalog(id: $id)
+}
+
+mutation ApiCreateFairuCatalogEntry($data: FairuCatalogEntryDTO!) {
+  createFairuCatalogEntry(data: $data) { id }
+}
+
+mutation ApiUpdateFairuCatalogEntry($data: FairuCatalogEntryDTO!) {
+  updateFairuCatalogEntry(data: $data) { id }
+}
+
+mutation ApiDeleteFairuCatalogEntry($id: ID!, $force: Boolean) {
+  deleteFairuCatalogEntry(id: $id, force: $force)
+}
+
+mutation ApiUpdateFairuFilesMetadata($ids: [ID!]!, $metadata: [FairuFileMetadataInput!]!) {
+  updateFairuFilesMetadata(ids: $ids, metadata: $metadata)
+}
+
+mutation ApiSetFairuWatermark($ids: [ID!]!, $value: Boolean) {
+  setFairuWatermark(ids: $ids, value: $value)
+}
+
+mutation ApiCreateFairuLicense($data: FairuLicenseDTO!) {
+  createFairuLicense(data: $data) { id name }
+}
+
+mutation ApiUpdateFairuLicense($data: FairuLicenseDTO!) {
+  updateFairuLicense(data: $data) { id name }
+}
+
+mutation ApiDeleteFairuLicense($id: ID!, $deleteAssets: Boolean) {
+  deleteFairuLicense(id: $id, deleteAssets: $deleteAssets)
+}
+
+mutation ApiCreateFairuPdfSignatureRequest($data: FairuFilePdfSignatureRequestDTO!) {
+  createFairuPdfSignatureRequest(data: $data) { id status }
+}
+
+mutation ApiStartFairuPdfSignatureRequest($id: ID!) {
+  startFairuPdfSignatureRequest(id: $id) { id status }
+}
+
+mutation ApiCancelFairuPdfSignatureRequest($id: ID!) {
+  cancelFairuPdfSignatureRequest(id: $id)
+}
+
+mutation ApiCreateFairuDmcaComplain($data: FairuDmcaComplainDTO!) {
+  createFairuDmcaComplain(data: $data)
+}
+
+mutation ApiUpdateFairuDmcaComplain($data: FairuDmcaDTO!) {
+  updateFairuDmcaComplain(data: $data) { id name status }
+}
+
+mutation ApiCreateFairuFileAccessSignature($ids: [ID!]!, $valid_for_minutes: Int) {
+  createFairuFileAccessSignature(ids: $ids, valid_for_minutes: $valid_for_minutes) { expires_at }
+}
+
+mutation ApiSetFairuFileVisibility($id: ID!, $private: Boolean!) {
+  setFairuFileVisibility(id: $id, private: $private) { id name url }
+}
+
+mutation ApiCreateFairuRakuCredential($name: String, $bucket: String, $permissions: [String!]!) {
+  createFairuRakuCredential(name: $name, bucket: $bucket, permissions: $permissions) { id name }
+}
+
+mutation ApiRevokeFairuRakuCredential($id: ID!) {
+  revokeFairuRakuCredential(id: $id)
+}
+
+mutation ApiDeleteFairuRakuCredential($id: ID!) {
+  deleteFairuRakuCredential(id: $id)
+}
+
+mutation ApiCreateFairuFolderUploadShareLink($id: ID!, $expires_in: FairuUploadShareLinkExpiration, $name: String) {
+  createFairuFolderUploadShareLink(id: $id, expires_in: $expires_in, name: $name) { id name url expires_at }
+}
+
+mutation ApiFairuFileUrlByPath($tenant: ID!, $path: String!, $width: Int, $height: Int, $focal_point: String, $withStoredFocalPoint: Boolean, $quality: Int, $version: FairuAssetVideoVersions) {
+  fairuFileUrlByPath(tenant: $tenant, path: $path, width: $width, height: $height, focal_point: $focal_point, withStoredFocalPoint: $withStoredFocalPoint, quality: $quality, version: $version)
+}
+
+mutation ApiCreateFairuVideoChannel($input: FairuVideoChannelInput!) {
+  createFairuVideoChannel(input: $input) { id name kind }
+}
+
+mutation ApiUpdateFairuVideoChannel($id: ID!, $input: FairuVideoChannelInput!) {
+  updateFairuVideoChannel(id: $id, input: $input) { id name kind }
+}
+
+mutation ApiStartFairuVideoChannelPlaylist($id: ID!, $shuffle: Boolean, $seed: String, $loop: Boolean = true) {
+  startFairuVideoChannelPlaylist(id: $id, shuffle: $shuffle, seed: $seed, loop: $loop) { loop shuffle server_time_ms position_seconds elapsed_seconds duration_seconds current_index items { duration_seconds offset_seconds } }
+}
+
+mutation ApiStopFairuVideoChannelPlaylist($id: ID!) {
+  stopFairuVideoChannelPlaylist(id: $id)
+}
+
+mutation ApiStartFairuVideoChannelRadio($channel: ID!, $input: FairuVideoChannelRadioInput!) {
+  startFairuVideoChannelRadio(channel: $channel, input: $input) { id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { title duration_seconds episode_id kind artwork_url offset_seconds } }
+}
+
+mutation ApiControlFairuVideoChannelRadio($id: ID!, $command: FairuRadioCommand!, $revision: Int!, $position_seconds: Float) {
+  controlFairuVideoChannelRadio(id: $id, command: $command, revision: $revision, position_seconds: $position_seconds) { id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { title duration_seconds episode_id kind artwork_url offset_seconds } }
+}
+
+mutation ApiSyncFairuVideoChannelFiles($channel: ID!, $limit: Int = 50) {
+  syncFairuVideoChannelFiles(channel: $channel, limit: $limit)
+}
+
+mutation ApiUpdateFairuVideoChannelEpisode($channel: ID!, $id: ID!, $input: FairuVideoChannelEpisodeUpdateInput!) {
+  updateFairuVideoChannelEpisode(channel: $channel, id: $id, input: $input) { id title }
+}
+
+mutation ApiDeleteFairuVideoChannel($id: ID!) {
+  deleteFairuVideoChannel(id: $id)
+}
+
+mutation ApiCreateFairuVideoChannelSeason($channel: ID!, $input: FairuVideoChannelSeasonInput!) {
+  createFairuVideoChannelSeason(channel: $channel, input: $input) { id name }
+}
+
+mutation ApiCreateFairuVideoChannelEpisode($season: ID!, $input: FairuVideoChannelEpisodeInput!) {
+  createFairuVideoChannelEpisode(season: $season, input: $input) { id title }
+}
+
+mutation ApiImportFairuPodcast($url: String!) {
+  importFairuPodcast(url: $url) { id status message channel_id }
+}
+
+mutation ApiPurgeFairuCache($ids: [ID!]!) {
+  purgeFairuCache(ids: $ids) { __typename }
+}

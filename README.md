@@ -97,6 +97,34 @@ Check out the complete example applications:
 - **[Vite + React Example](./examples/vite-react/)** - Full-featured example with asset browser, gallery viewer, search, and file uploads
 - **[Next.js App Router Example](./examples/nextjs-app/)** - Example using Next.js 15 with App Router and optimized images
 
+## Complete schema-backed API
+
+`@fairu/sdk/api` exposes typed documents and `createApiClient().execute(name, variables)` for every query and mutation in `schema/fairu.graphql` (166 roots). Existing hooks and vanilla helpers remain available. Input values stay variables; explicit `null`, `false`, and radio revisions are preserved.
+
+```ts
+import { createApiClient } from '@fairu/sdk/api';
+
+// Public playback does not require a workspace token.
+const publicApi = createApiClient({ url: 'https://fairu.app/graphql' });
+const station = await publicApi.execute('fairuPublicRadioStation', { id: channelId });
+
+// Run management operations only on a trusted server with scoped credentials.
+const api = createApiClient({ token: workspaceToken });
+await api.execute('controlFairuVideoChannelRadio', {
+  id: stationId, command: 'PAUSE', revision: currentRevision,
+});
+```
+
+The server continues to enforce tenant permissions and optimistic revisions. Default documents select a bounded set of fields; use exported schema types and a custom GraphQL document when a richer selection is needed. Asynchronous `getToken` providers are awaited for each request. ESM and CommonJS entries include matching declaration files.
+
+The snapshot includes the channel/radio additions from [fairu-app #728](https://github.com/sushidev-team/fairu-app/pull/728). New fields require a server release containing them; no SDK can enable missing backend capabilities. Provenance is recorded in `schema/source.json`.
+
+### Offline test data and regeneration
+
+`tests/mocks/fixtures/api.json` contains synthetic request/response fixtures for all roots. `tests/mocks/api.ts` supplies MSW handlers used by the SDK tests. They are test-only files, excluded from the published package, and contain no customer records or live credentials. Use the fixture pattern in your own tests; there is no production fake-client mode.
+
+To refresh against a reviewed schema, run `npm run schema:sync -- /path/to/schema.graphql`, update `schema/source.json`, then run tests, typecheck, lint and build. Generation is offline and deterministic; CI checks for drift. Run `npm run test:package` after building to check the published ESM/CommonJS exports and consumer types.
+
 ## API Reference
 
 ### React Hooks
