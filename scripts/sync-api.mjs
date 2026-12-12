@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { stageGeneration, publishArtifacts } from "./generation-output.mjs";
@@ -31,12 +32,15 @@ if (source !== oldSource && !process.argv[3])
 const provenance = JSON.parse(
   fs.readFileSync(process.argv[3] ?? "schema/source.json", "utf8"),
 );
-if (
-  !provenance.source_repository ||
-  !/^[a-f0-9]{40}$/i.test(provenance.source_commit ?? "")
-)
+const validSource = provenance.source_url
+  ? provenance.source_url === "https://api.fairu.app/schema.graphql" &&
+    provenance.source_sha256 ===
+      createHash("sha256").update(source).digest("hex")
+  : provenance.source_repository &&
+    /^[a-f0-9]{40}$/i.test(provenance.source_commit ?? "");
+if (!validSource)
   throw new Error(
-    "Schema provenance requires source_repository and a full source_commit.",
+    "Provide a repository and commit or a verified Fairu SDL digest.",
   );
 const overrides = JSON.parse(
   fs.readFileSync("schema/selection-overrides.json", "utf8"),
@@ -233,7 +237,15 @@ function output(type, selection, name) {
   if (isScalarType(type)) return scalar(type, name);
   if (isUnionType(type)) {
     const t = schema.getPossibleTypes(type)[0];
-    return { __typename: t.name };
+    const fragment = selection.selections.find(
+      (node) =>
+        node.kind === "InlineFragment" &&
+        node.typeCondition.name.value === t.name,
+    );
+    return {
+      __typename: t.name,
+      ...(fragment ? output(t, fragment.selectionSet, name) : {}),
+    };
   }
   const result = {};
   for (const s of selection?.selections ?? []) {

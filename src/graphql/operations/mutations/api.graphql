@@ -12,22 +12,22 @@ mutation ApiUpdateFairuTenant($name: String, $force_license: Boolean, $use_ai: B
 
 mutation ApiCreateFairuUploadLink($type: FairuUploadType, $download_url: String, $folder: ID, $filename: String!, $id: ID, $fileSize: Int, $alt: String, $caption: String, $description: String, $focal_point: String, $copyright: String) {
   __typename
-  createFairuUploadLink(type: $type, download_url: $download_url, folder: $folder, filename: $filename, id: $id, fileSize: $fileSize, alt: $alt, caption: $caption, description: $description, focal_point: $focal_point, copyright: $copyright) { __typename id mime }
+  createFairuUploadLink(type: $type, download_url: $download_url, folder: $folder, filename: $filename, id: $id, fileSize: $fileSize, alt: $alt, caption: $caption, description: $description, focal_point: $focal_point, copyright: $copyright){ __typename id upload_url sync_url mime }
 }
 
 mutation ApiInitFairuMultipartUpload($filename: String!, $folder: ID, $fileSize: Int, $contentType: String, $alt: String, $caption: String, $description: String, $copyright: String) {
   __typename
-  initFairuMultipartUpload(filename: $filename, folder: $folder, fileSize: $fileSize, contentType: $contentType, alt: $alt, caption: $caption, description: $description, copyright: $copyright) { __typename id }
+  initFairuMultipartUpload(filename: $filename, folder: $folder, fileSize: $fileSize, contentType: $contentType, alt: $alt, caption: $caption, description: $description, copyright: $copyright){ __typename id uploadId partSize totalParts sync_url parts { __typename partNumber uploadUrl } }
 }
 
 mutation ApiGetFairuMultipartPartUrl($fileId: ID!, $uploadId: String!, $partNumber: Int!) {
   __typename
-  getFairuMultipartPartUrl(fileId: $fileId, uploadId: $uploadId, partNumber: $partNumber) { __typename }
+  getFairuMultipartPartUrl(fileId: $fileId, uploadId: $uploadId, partNumber: $partNumber){ __typename partNumber uploadUrl }
 }
 
 mutation ApiCompleteFairuMultipartUpload($fileId: ID!, $uploadId: String!, $parts: [FairuMultipartPartInput!]!) {
   __typename
-  completeFairuMultipartUpload(fileId: $fileId, uploadId: $uploadId, parts: $parts) { __typename id mime }
+  completeFairuMultipartUpload(fileId: $fileId, uploadId: $uploadId, parts: $parts){ __typename id upload_url sync_url mime }
 }
 
 mutation ApiAbortFairuMultipartUpload($fileId: ID!, $uploadId: String!) {
@@ -480,6 +480,11 @@ mutation ApiControlFairuVideoChannelRadio($id: ID!, $command: FairuRadioCommand!
   controlFairuVideoChannelRadio(id: $id, command: $command, revision: $revision, position_seconds: $position_seconds) { __typename id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename title duration_seconds episode_id kind artwork_url offset_seconds } }
 }
 
+mutation ApiUpdateFairuVideoChannelRadio($id: ID!, $crossfade_seconds: Int!) {
+  __typename
+  updateFairuVideoChannelRadio(id: $id, crossfade_seconds: $crossfade_seconds){ __typename id channel_id status revision crossfade_seconds }
+}
+
 mutation ApiSyncFairuVideoChannelFiles($channel: ID!, $limit: Int = 50) {
   __typename
   syncFairuVideoChannelFiles(channel: $channel, limit: $limit)
@@ -512,5 +517,5 @@ mutation ApiImportFairuPodcast($url: String!) {
 
 mutation ApiPurgeFairuCache($ids: [ID!]!) {
   __typename
-  purgeFairuCache(ids: $ids) { __typename }
+  purgeFairuCache(ids: $ids){ __typename queued missing }
 }

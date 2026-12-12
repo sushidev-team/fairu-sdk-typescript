@@ -37,9 +37,6 @@ export type Scalars = {
     input: Record<string, unknown>;
     output: Record<string, unknown>;
   };
-  /** Representation of entities from external services for the root `_entities` field. */
-  _Any: { input: any; output: any };
-  _FieldSet: { input: any; output: any };
 };
 
 export type DefaultPaginator = {
@@ -227,6 +224,19 @@ export type FairuAssetBlueprint = {
   /** The folder carrying the assignment. Null when the blueprint is pinned to the asset. */
   folder_id: Maybe<Scalars["ID"]["output"]>;
   source: FairuBlueprintSource;
+};
+
+export type FairuAssetCursorInfo = {
+  __typename: "FairuAssetCursorInfo";
+  endCursor: Maybe<Scalars["String"]["output"]>;
+  hasNextPage: Scalars["Boolean"]["output"];
+};
+
+/** A cursor page without an expensive total count. */
+export type FairuAssetCursorList = {
+  __typename: "FairuAssetCursorList";
+  data: Array<FairuAsset>;
+  pageInfo: FairuAssetCursorInfo;
 };
 
 export type FairuAssetList = {
@@ -1330,6 +1340,30 @@ export type FairuRadioStation = {
   website: Maybe<Scalars["String"]["output"]>;
 };
 
+export type FairuRadioStatisticDay = {
+  __typename: "FairuRadioStatisticDay";
+  ads: Scalars["Float"]["output"];
+  date: Scalars["String"]["output"];
+  seconds: Scalars["Float"]["output"];
+  starts: Scalars["Float"]["output"];
+};
+
+/** Radio audience totals for the selected window; listeners is live. */
+export type FairuRadioStatisticTotals = {
+  __typename: "FairuRadioStatisticTotals";
+  ads: Scalars["Float"]["output"];
+  listeners: Scalars["Int"]["output"];
+  seconds: Scalars["Float"]["output"];
+  starts: Scalars["Float"]["output"];
+};
+
+export type FairuRadioStatistics = {
+  __typename: "FairuRadioStatistics";
+  days: Scalars["Int"]["output"];
+  series: Array<FairuRadioStatisticDay>;
+  totals: FairuRadioStatisticTotals;
+};
+
 export type FairuRadioTrack = {
   __typename: "FairuRadioTrack";
   artwork_url: Maybe<Scalars["String"]["output"]>;
@@ -1664,6 +1698,12 @@ export type FairuVideoChannel = {
   plays: Maybe<Scalars["Int"]["output"]>;
   /** Private station programming settings (jingle interval and sources). */
   radio_settings: Maybe<Scalars["JSON"]["output"]>;
+  /**
+   * Private radio listening starts, playback seconds, estimated ad starts and current
+   * listeners. Anonymous playback sessions, not unique people. Days: 7, 30 or
+   * 90 (default 30), daily series in UTC. Null without workspace view permission.
+   */
+  radio_statistics: Maybe<FairuRadioStatistics>;
   seasons: Maybe<Array<FairuVideoChannelSeason>>;
   /** URL-safe name, unique inside the workspace. */
   slug: Maybe<Scalars["String"]["output"]>;
@@ -1750,6 +1790,26 @@ export type FairuVideoChannelPlay_StatisticsArgs = {
 export type FairuVideoChannelPlaylistArgs = {
   seed?: InputMaybe<Scalars["String"]["input"]>;
   shuffle?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+/**
+ * A series of videos, organised into seasons.
+ *
+ * Additive: no existing type or field changes shape. `videoChannels` is gated by
+ * the `video_channels` feature — a workspace that has not switched it on gets an
+ * empty list rather than an error, so a client can ask unconditionally.
+ *
+ * One type serves two callers. The workspace that owns the channel reaches it
+ * through `fairuVideoChannel`; a stranger reaches a published one through
+ * `fairuPublicVideoChannel`. Rather than a second type — which a federated gateway
+ * would have to compose separately — the boundary is drawn per field with
+ * `@ownerOnly`, exactly as it is on FairuAsset. Public by design, because a visitor
+ * to the channel page already sees them: `name`, `slug`, `description`,
+ * `cover_image`, `seasons`, `episodes`, `embed`. Everything else answers null
+ * outside the workspace.
+ */
+export type FairuVideoChannelRadio_StatisticsArgs = {
+  days?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type FairuVideoChannelEpisode = {
@@ -1876,7 +1936,10 @@ export type FairuVideoChannelEpisodeInput = {
   episode_type?: InputMaybe<Scalars["String"]["input"]>;
   /** Whether this episode declares itself explicit. Raises the show's declaration, never lowers it. */
   explicit?: InputMaybe<Scalars["Boolean"]["input"]>;
-  /** The video. Has to be an active video file in the same workspace. */
+  /**
+   * The episode's media: an active file in the same workspace. A VIDEO channel takes
+   * a video file, an AUDIO or RADIO channel takes an audio file or an MP4.
+   */
   file_id: Scalars["ID"]["input"];
   /**
    * The whole timeline, replaced wholesale.
@@ -1964,6 +2027,10 @@ export type FairuVideoChannelInput = {
    * the first one does. Anything else is read as 'episodic'.
    */
   itunes_type?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   * What the channel plays. Defaults to VIDEO, which refuses audio files; set AUDIO
+   * or RADIO for a channel of MP3s.
+   */
   kind?: InputMaybe<FairuChannelKind>;
   logo_file_id?: InputMaybe<Scalars["ID"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -2017,6 +2084,7 @@ export type FairuVideoChannelRadio = {
   /** Broadcast event name. Events omit items; refetch the full state when program_revision changes. */
   broadcast_event: Scalars["String"]["output"];
   channel_id: Scalars["ID"]["output"];
+  crossfade_seconds: Scalars["Int"]["output"];
   current_index: Maybe<Scalars["Int"]["output"]>;
   current_title: Maybe<Scalars["String"]["output"]>;
   duration_seconds: Scalars["Float"]["output"];
@@ -2032,9 +2100,13 @@ export type FairuVideoChannelRadio = {
   loop: Scalars["Boolean"]["output"];
   name: Scalars["String"]["output"];
   position_seconds: Scalars["Float"]["output"];
+  /** Encoded tracks and overlaps while something is being prepared, otherwise null. */
+  preparation_done: Maybe<Scalars["Int"]["output"]>;
+  /** All tracks and overlaps of that preparation. Fixed from the start. */
+  preparation_total: Maybe<Scalars["Int"]["output"]>;
   /** Changes when the programme items are replaced. Refetch the full state on change. */
   program_revision: Scalars["Int"]["output"];
-  /** preparing, ready, scheduled or failed; null without a pending jingle update. */
+  /** preparing, ready, scheduled or failed; null without a pending change. */
   program_update: Maybe<Scalars["String"]["output"]>;
   revision: Scalars["Int"]["output"];
   /** Unix milliseconds as a string to avoid GraphQL Int overflow. */
@@ -2051,6 +2123,12 @@ export type FairuVideoChannelRadio = {
 
 export type FairuVideoChannelRadioInput = {
   autoplay?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /**
+   * Overlap neighbouring tracks by about this many seconds; 0 switches it off. Not together with
+   * `shuffle`; the channel's own shuffle setting is ignored for such a radio. Tracks shorter
+   * than twice the overlap plus ten seconds, jingles, ads and the restart of the loop do not overlap.
+   */
+  crossfade_seconds?: InputMaybe<Scalars["Int"]["input"]>;
   expires_in_hours?: InputMaybe<Scalars["Int"]["input"]>;
   loop?: InputMaybe<Scalars["Boolean"]["input"]>;
   name: Scalars["String"]["input"];
@@ -2611,7 +2689,17 @@ export type Mutation = {
   startFairuPdfSignatureRequest: Maybe<FairuFilePdfSignatureRequest>;
   /** Start or restart the channel's shared playlist clock. Requires channel update permission. */
   startFairuVideoChannelPlaylist: Maybe<FairuVideoChannelPlayback>;
-  /** Create an independent room radio; encoding is queued once per source. Poll until ready. */
+  /**
+   * Create an independent room radio; encoding is queued once per source. Poll until ready.
+   *
+   * Needs an AUDIO or RADIO channel with `active` and `playlist_enabled` set. To play a
+   * folder of audio files, create that channel with its `folder_id`, import the files with
+   * `syncFairuVideoChannelFiles`, then start the radio. It loops unless `loop` is false.
+   *
+   * Reuse the channel for further radios: encoded tracks and overlaps belong to the files, so a
+   * radio with the same tracks, order and crossfade plays at once. To prepare a channel ahead of
+   * time, start a radio with `autoplay: false` and follow `preparation_done`.
+   */
   startFairuVideoChannelRadio: FairuVideoChannelRadio;
   /** Stop the channel playlist for every listener. Requires channel update permission. */
   stopFairuVideoChannelPlaylist: Scalars["Boolean"]["output"];
@@ -2703,6 +2791,12 @@ export type Mutation = {
   updateFairuTenant: Maybe<FairuTenant>;
   updateFairuVideoChannel: Maybe<FairuVideoChannel>;
   updateFairuVideoChannelEpisode: Maybe<FairuVideoChannelEpisode>;
+  /**
+   * Change the crossfade of a radio. A running RADIO channel adopts it after the current track;
+   * follow `program_update`. A shuffled radio cannot crossfade. A radio of an AUDIO channel can only be changed while it is preparing.
+   * Requires channel update permission.
+   */
+  updateFairuVideoChannelRadio: FairuVideoChannelRadio;
   /** Update a webhook */
   updateFairuWebhook: Maybe<FairuWebhook>;
   /** Update a workflow and it's meta data */
@@ -3190,6 +3284,11 @@ export type MutationUpdateFairuVideoChannelEpisodeArgs = {
   input: FairuVideoChannelEpisodeUpdateInput;
 };
 
+export type MutationUpdateFairuVideoChannelRadioArgs = {
+  crossfade_seconds: Scalars["Int"]["input"];
+  id: Scalars["ID"]["input"];
+};
+
 export type MutationUpdateFairuWebhookArgs = {
   data: FairuWebhookDto;
 };
@@ -3226,8 +3325,6 @@ export type OrderByRelationWithColumnAggregateFunction =
 
 export type Query = {
   __typename: "Query";
-  _entities: Array<Maybe<_Entity>>;
-  _service: _Service;
   /** Get all files AND empty folders with full path, cursor-paginated for S3-compatible listing (max 5000 entries per page) */
   fairuAllFilesFlat: FairuAllFilesFlatResult;
   /** Get a single backup target */
@@ -3288,6 +3385,8 @@ export type Query = {
   fairuFilesByMetadata: Maybe<FairuAssetList>;
   /** Get files filtered by tags (OR logic - files matching any of the given tags) */
   fairuFilesByTag: Maybe<FairuAssetList>;
+  /** Files ordered by name and id, with cursor pagination for large folders. */
+  fairuFilesCursor: Maybe<FairuAssetCursorList>;
   /** Calculate total size in bytes for a list of file IDs (max 2000) */
   fairuFilesTotalSize: Scalars["Float"]["output"];
   /** Get the folder data (files and folder) for a folder */
@@ -3316,8 +3415,13 @@ export type Query = {
    * and checkbox field, with how many assets it would leave.
    */
   fairuMetadataFacets: Maybe<Array<FairuMetadataFacet>>;
-  /** Get a list of files */
+  /** Get a list of files (max 1000 ids) */
   fairuMultipleFiles: Maybe<Array<Maybe<FairuAsset>>>;
+  /**
+   * The permissions this API key or user has in the current tenant, e.g. "file::create".
+   * Needs no permission itself. `deleteFairuSubTenant` needs "tenant::delete".
+   */
+  fairuPermissions: Array<Scalars["String"]["output"]>;
   /** Read a podcast import of this workspace. Requires channel read permission; missing and foreign IDs both return null. */
   fairuPodcastImport: Maybe<FairuPodcastImport>;
   /** A published radio station by channel ID. Read-only; never creates or starts a session. */
@@ -3438,10 +3542,6 @@ export type Query = {
   fairuWorkflow: Maybe<FairuWorkflow>;
   /** Get a list of defined workflows of the tenant */
   fairuWorkflows: Maybe<FairuWorkflowList>;
-};
-
-export type Query_EntitiesArgs = {
-  representations: Array<Scalars["_Any"]["input"]>;
 };
 
 export type QueryFairuAllFilesFlatArgs = {
@@ -3568,6 +3668,12 @@ export type QueryFairuFilesByTagArgs = {
   search?: InputMaybe<Scalars["String"]["input"]>;
   tagIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   tagNames?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type QueryFairuFilesCursorArgs = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  first?: InputMaybe<Scalars["Int"]["input"]>;
+  folder?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type QueryFairuFilesTotalSizeArgs = {
@@ -3758,34 +3864,6 @@ export type Trashed =
   /** Only return non-trashed results. */
   | "WITHOUT";
 
-export type _Entity =
-  | FairuAsset
-  | FairuBackup
-  | FairuBlueprint
-  | FairuCatalog
-  | FairuCopyright
-  | FairuDisk
-  | FairuDiskStatus
-  | FairuDmca
-  | FairuFieldset
-  | FairuFileComment
-  | FairuFilePdfSignatureRequest
-  | FairuFolder
-  | FairuGallery
-  | FairuLicense
-  | FairuRole
-  | FairuTag
-  | FairuTenant
-  | FairuUser
-  | FairuVideoChannel
-  | FairuWebhook
-  | FairuWorkflow;
-
-export type _Service = {
-  __typename: "_Service";
-  sdl: Maybe<Scalars["String"]["output"]>;
-};
-
 export type ApiCreateFairuTenantMutationVariables = Exact<{
   name: Scalars["String"]["input"];
 }>;
@@ -3849,6 +3927,8 @@ export type ApiCreateFairuUploadLinkMutation = {
   createFairuUploadLink: {
     __typename: "FairuUploadLink";
     id: string;
+    upload_url: string;
+    sync_url: string | null;
     mime: string | null;
   } | null;
 };
@@ -3869,6 +3949,15 @@ export type ApiInitFairuMultipartUploadMutation = {
   initFairuMultipartUpload: {
     __typename: "FairuMultipartUploadInit";
     id: string;
+    uploadId: string;
+    partSize: number | null;
+    totalParts: number | null;
+    sync_url: string;
+    parts: Array<{
+      __typename: "FairuMultipartPart";
+      partNumber: number;
+      uploadUrl: string;
+    }> | null;
   };
 };
 
@@ -3880,7 +3969,11 @@ export type ApiGetFairuMultipartPartUrlMutationVariables = Exact<{
 
 export type ApiGetFairuMultipartPartUrlMutation = {
   __typename: "Mutation";
-  getFairuMultipartPartUrl: { __typename: "FairuMultipartPart" };
+  getFairuMultipartPartUrl: {
+    __typename: "FairuMultipartPart";
+    partNumber: number;
+    uploadUrl: string;
+  };
 };
 
 export type ApiCompleteFairuMultipartUploadMutationVariables = Exact<{
@@ -3894,6 +3987,8 @@ export type ApiCompleteFairuMultipartUploadMutation = {
   completeFairuMultipartUpload: {
     __typename: "FairuUploadLink";
     id: string;
+    upload_url: string;
+    sync_url: string | null;
     mime: string | null;
   };
 };
@@ -5067,6 +5162,23 @@ export type ApiControlFairuVideoChannelRadioMutation = {
   };
 };
 
+export type ApiUpdateFairuVideoChannelRadioMutationVariables = Exact<{
+  id: Scalars["ID"]["input"];
+  crossfade_seconds: Scalars["Int"]["input"];
+}>;
+
+export type ApiUpdateFairuVideoChannelRadioMutation = {
+  __typename: "Mutation";
+  updateFairuVideoChannelRadio: {
+    __typename: "FairuVideoChannelRadio";
+    id: string;
+    channel_id: string;
+    status: string;
+    revision: number;
+    crossfade_seconds: number;
+  };
+};
+
 export type ApiSyncFairuVideoChannelFilesMutationVariables = Exact<{
   channel: Scalars["ID"]["input"];
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -5158,7 +5270,11 @@ export type ApiPurgeFairuCacheMutationVariables = Exact<{
 
 export type ApiPurgeFairuCacheMutation = {
   __typename: "Mutation";
-  purgeFairuCache: { __typename: "FairuCachePurgeResult" } | null;
+  purgeFairuCache: {
+    __typename: "FairuCachePurgeResult";
+    queued: Array<string>;
+    missing: Array<string>;
+  } | null;
 };
 
 export type UpdateFairuFileMutationVariables = Exact<{
@@ -5999,7 +6115,10 @@ export type ApiFairuHealthCheckQueryVariables = Exact<{ [key: string]: never }>;
 
 export type ApiFairuHealthCheckQuery = {
   __typename: "Query";
-  fairuHealthCheck: { __typename: "FairuHealthStatus" } | null;
+  fairuHealthCheck: {
+    __typename: "FairuHealthStatus";
+    healthy: boolean | null;
+  } | null;
 };
 
 export type ApiFairuSupportedDomainsQueryVariables = Exact<{
@@ -6174,6 +6293,30 @@ export type ApiFairuFilesQuery = {
   } | null;
 };
 
+export type ApiFairuFilesCursorQueryVariables = Exact<{
+  first?: InputMaybe<Scalars["Int"]["input"]>;
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  folder?: InputMaybe<Scalars["ID"]["input"]>;
+}>;
+
+export type ApiFairuFilesCursorQuery = {
+  __typename: "Query";
+  fairuFilesCursor: {
+    __typename: "FairuAssetCursorList";
+    data: Array<{
+      __typename: "FairuAsset";
+      id: string;
+      name: string | null;
+      mime: string | null;
+    }>;
+    pageInfo: {
+      __typename: "FairuAssetCursorInfo";
+      endCursor: string | null;
+      hasNextPage: boolean;
+    };
+  } | null;
+};
+
 export type ApiFairuFolderQueryVariables = Exact<{
   page?: InputMaybe<Scalars["Int"]["input"]>;
   perPage?: InputMaybe<Scalars["Int"]["input"]>;
@@ -6190,15 +6333,19 @@ export type ApiFairuFolderQuery = {
   fairuFolder: {
     __typename: "FairuFolderList";
     data: Array<
-      { __typename: "FairuAsset" } | { __typename: "FairuFolder" }
+      | {
+          __typename: "FairuAsset";
+          id: string;
+          name: string | null;
+          mime: string | null;
+        }
+      | { __typename: "FairuFolder"; id: string; name: string | null }
     > | null;
     paginatorInfo: {
       __typename: "DefaultPaginator";
-      count: number | null;
       total: number | null;
       currentPage: number | null;
       lastPage: number | null;
-      perPage: number | null;
       hasMorePages: boolean | null;
     } | null;
   } | null;
@@ -6224,7 +6371,19 @@ export type ApiFairuAllFilesFlatQueryVariables = Exact<{
 
 export type ApiFairuAllFilesFlatQuery = {
   __typename: "Query";
-  fairuAllFilesFlat: { __typename: "FairuAllFilesFlatResult" };
+  fairuAllFilesFlat: {
+    __typename: "FairuAllFilesFlatResult";
+    nextCursor: string | null;
+    hasMore: boolean;
+    entries: Array<{
+      __typename: "FairuFlatEntry";
+      id: string;
+      name: string;
+      path: string;
+      mime: string | null;
+      size: number;
+    }>;
+  };
 };
 
 export type ApiFairuGalleryQueryVariables = Exact<{
@@ -6500,7 +6659,17 @@ export type ApiFairuFolderBlueprintsQueryVariables = Exact<{
 
 export type ApiFairuFolderBlueprintsQuery = {
   __typename: "Query";
-  fairuFolderBlueprints: Array<{ __typename: "FairuAssetBlueprint" }> | null;
+  fairuFolderBlueprints: Array<{
+    __typename: "FairuAssetBlueprint";
+    source: FairuBlueprintSource;
+    folder_id: string | null;
+    blueprint: {
+      __typename: "FairuBlueprint";
+      id: string;
+      handle: string;
+      name: string;
+    };
+  }> | null;
 };
 
 export type ApiFairuFilesByMetadataQueryVariables = Exact<{
@@ -6557,7 +6726,15 @@ export type ApiFairuMetadataFacetsQuery = {
   __typename: "Query";
   fairuMetadataFacets: Array<{
     __typename: "FairuMetadataFacet";
+    handle: string;
     name: string;
+    type: FairuFieldType;
+    options: Array<{
+      __typename: "FairuMetadataFacetOption";
+      value: string;
+      label: string | null;
+      total: number;
+    }>;
   }> | null;
 };
 
@@ -6718,6 +6895,13 @@ export type ApiFairuUserQuery = {
   } | null;
 };
 
+export type ApiFairuPermissionsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ApiFairuPermissionsQuery = {
+  __typename: "Query";
+  fairuPermissions: Array<string>;
+};
+
 export type ApiFairuRolesQueryVariables = Exact<{
   page?: InputMaybe<Scalars["Int"]["input"]>;
   perPage?: InputMaybe<Scalars["Int"]["input"]>;
@@ -6802,7 +6986,15 @@ export type ApiFairuDiskStatusQueryVariables = Exact<{
 
 export type ApiFairuDiskStatusQuery = {
   __typename: "Query";
-  fairuDiskStatus: { __typename: "FairuDiskStatus"; id: string } | null;
+  fairuDiskStatus: {
+    __typename: "FairuDiskStatus";
+    id: string;
+    syncing: boolean | null;
+    open: number | null;
+    pending: number | null;
+    synced: number | null;
+    failed: number | null;
+  } | null;
 };
 
 export type ApiFairuBackupsQueryVariables = Exact<{
@@ -7382,45 +7574,6 @@ export type ApiFairuPublicVideoChannelBySlugQuery = {
     name: string | null;
     kind: string | null;
   } | null;
-};
-
-export type Api_EntitiesQueryVariables = Exact<{
-  representations: Array<Scalars["_Any"]["input"]> | Scalars["_Any"]["input"];
-}>;
-
-export type Api_EntitiesQuery = {
-  __typename: "Query";
-  _entities: Array<
-    | { __typename: "FairuAsset" }
-    | { __typename: "FairuBackup" }
-    | { __typename: "FairuBlueprint" }
-    | { __typename: "FairuCatalog" }
-    | { __typename: "FairuCopyright" }
-    | { __typename: "FairuDisk" }
-    | { __typename: "FairuDiskStatus" }
-    | { __typename: "FairuDmca" }
-    | { __typename: "FairuFieldset" }
-    | { __typename: "FairuFileComment" }
-    | { __typename: "FairuFilePdfSignatureRequest" }
-    | { __typename: "FairuFolder" }
-    | { __typename: "FairuGallery" }
-    | { __typename: "FairuLicense" }
-    | { __typename: "FairuRole" }
-    | { __typename: "FairuTag" }
-    | { __typename: "FairuTenant" }
-    | { __typename: "FairuUser" }
-    | { __typename: "FairuVideoChannel" }
-    | { __typename: "FairuWebhook" }
-    | { __typename: "FairuWorkflow" }
-    | null
-  >;
-};
-
-export type Api_ServiceQueryVariables = Exact<{ [key: string]: never }>;
-
-export type Api_ServiceQuery = {
-  __typename: "Query";
-  _service: { __typename: "_Service" };
 };
 
 export type AssetCoreFragment = {
@@ -10350,6 +10503,8 @@ export const ApiCreateFairuUploadLinkDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "upload_url" } },
+                { kind: "Field", name: { kind: "Name", value: "sync_url" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
               ],
             },
@@ -10516,6 +10671,31 @@ export const ApiInitFairuMultipartUploadDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadId" } },
+                { kind: "Field", name: { kind: "Name", value: "partSize" } },
+                { kind: "Field", name: { kind: "Name", value: "totalParts" } },
+                { kind: "Field", name: { kind: "Name", value: "sync_url" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "parts" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "partNumber" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "uploadUrl" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -10609,6 +10789,8 @@ export const ApiGetFairuMultipartPartUrlDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "partNumber" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadUrl" } },
               ],
             },
           },
@@ -10712,6 +10894,8 @@ export const ApiCompleteFairuMultipartUploadDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "upload_url" } },
+                { kind: "Field", name: { kind: "Name", value: "sync_url" } },
                 { kind: "Field", name: { kind: "Name", value: "mime" } },
               ],
             },
@@ -16075,6 +16259,82 @@ export const ApiControlFairuVideoChannelRadioDocument = {
   ApiControlFairuVideoChannelRadioMutation,
   ApiControlFairuVideoChannelRadioMutationVariables
 >;
+export const ApiUpdateFairuVideoChannelRadioDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ApiUpdateFairuVideoChannelRadio" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "crossfade_seconds" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateFairuVideoChannelRadio" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "crossfade_seconds" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "crossfade_seconds" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "channel_id" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "revision" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "crossfade_seconds" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ApiUpdateFairuVideoChannelRadioMutation,
+  ApiUpdateFairuVideoChannelRadioMutationVariables
+>;
 export const ApiSyncFairuVideoChannelFilesDocument = {
   kind: "Document",
   definitions: [
@@ -16551,6 +16811,8 @@ export const ApiPurgeFairuCacheDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "queued" } },
+                { kind: "Field", name: { kind: "Name", value: "missing" } },
               ],
             },
           },
@@ -20432,6 +20694,7 @@ export const ApiFairuHealthCheckDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "healthy" } },
               ],
             },
           },
@@ -21185,6 +21448,125 @@ export const ApiFairuFilesDocument = {
     },
   ],
 } as unknown as DocumentNode<ApiFairuFilesQuery, ApiFairuFilesQueryVariables>;
+export const ApiFairuFilesCursorDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ApiFairuFilesCursor" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "first" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          defaultValue: { kind: "IntValue", value: "25" },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "after" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "folder" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "fairuFilesCursor" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "first" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "first" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "after" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "after" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "folder" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "folder" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "data" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "pageInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "endCursor" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hasNextPage" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ApiFairuFilesCursorQuery,
+  ApiFairuFilesCursorQueryVariables
+>;
 export const ApiFairuFolderDocument = {
   kind: "Document",
   definitions: [
@@ -21345,6 +21727,50 @@ export const ApiFairuFolderDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "__typename" },
                       },
+                      {
+                        kind: "InlineFragment",
+                        typeCondition: {
+                          kind: "NamedType",
+                          name: { kind: "Name", value: "FairuAsset" },
+                        },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mime" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "InlineFragment",
+                        typeCondition: {
+                          kind: "NamedType",
+                          name: { kind: "Name", value: "FairuFolder" },
+                        },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -21358,7 +21784,6 @@ export const ApiFairuFolderDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "__typename" },
                       },
-                      { kind: "Field", name: { kind: "Name", value: "count" } },
                       { kind: "Field", name: { kind: "Name", value: "total" } },
                       {
                         kind: "Field",
@@ -21367,10 +21792,6 @@ export const ApiFairuFolderDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastPage" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "perPage" },
                       },
                       {
                         kind: "Field",
@@ -21495,6 +21916,26 @@ export const ApiFairuAllFilesFlatDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entries" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "path" } },
+                      { kind: "Field", name: { kind: "Name", value: "mime" } },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "nextCursor" } },
+                { kind: "Field", name: { kind: "Name", value: "hasMore" } },
               ],
             },
           },
@@ -22793,6 +23234,27 @@ export const ApiFairuFolderBlueprintsDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blueprint" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "handle" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "folder_id" } },
               ],
             },
           },
@@ -23196,7 +23658,25 @@ export const ApiFairuMetadataFacetsDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "handle" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "options" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "__typename" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "value" } },
+                      { kind: "Field", name: { kind: "Name", value: "label" } },
+                      { kind: "Field", name: { kind: "Name", value: "total" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -23895,6 +24375,26 @@ export const ApiFairuUserDocument = {
     },
   ],
 } as unknown as DocumentNode<ApiFairuUserQuery, ApiFairuUserQueryVariables>;
+export const ApiFairuPermissionsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ApiFairuPermissions" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "__typename" } },
+          { kind: "Field", name: { kind: "Name", value: "fairuPermissions" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ApiFairuPermissionsQuery,
+  ApiFairuPermissionsQueryVariables
+>;
 export const ApiFairuRolesDocument = {
   kind: "Document",
   definitions: [
@@ -24240,6 +24740,11 @@ export const ApiFairuDiskStatusDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                 { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "syncing" } },
+                { kind: "Field", name: { kind: "Name", value: "open" } },
+                { kind: "Field", name: { kind: "Name", value: "pending" } },
+                { kind: "Field", name: { kind: "Name", value: "synced" } },
+                { kind: "Field", name: { kind: "Name", value: "failed" } },
               ],
             },
           },
@@ -26433,90 +26938,6 @@ export const ApiFairuPublicVideoChannelBySlugDocument = {
   ApiFairuPublicVideoChannelBySlugQuery,
   ApiFairuPublicVideoChannelBySlugQueryVariables
 >;
-export const Api_EntitiesDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "Api_entities" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "representations" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "_Any" },
-                },
-              },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "__typename" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "_entities" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "representations" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "representations" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<Api_EntitiesQuery, Api_EntitiesQueryVariables>;
-export const Api_ServiceDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "Api_service" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "__typename" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "_service" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<Api_ServiceQuery, Api_ServiceQueryVariables>;
 export const FairuFileDocument = {
   kind: "Document",
   definitions: [
