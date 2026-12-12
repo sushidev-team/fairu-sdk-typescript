@@ -5,7 +5,7 @@
     "operationName": "ApiFairuHealthCheck",
     "args": {},
     "required": [],
-    "selection": "{ __typename }"
+    "selection": "{ __typename healthy }"
   },
   "fairuSupportedDomains": {
     "kind": "query",
@@ -113,6 +113,18 @@
     "required": [],
     "selection": "{ __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
   },
+  "fairuFilesCursor": {
+    "kind": "query",
+    "field": "fairuFilesCursor",
+    "operationName": "ApiFairuFilesCursor",
+    "args": {
+      "first": "Int",
+      "after": "String",
+      "folder": "ID"
+    },
+    "required": [],
+    "selection": "{ __typename data { __typename id name mime } pageInfo { __typename endCursor hasNextPage } }"
+  },
   "fairuFolder": {
     "kind": "query",
     "field": "fairuFolder",
@@ -128,7 +140,7 @@
       "onlyFolder": "Boolean"
     },
     "required": [],
-    "selection": "{ __typename data { __typename } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }"
+    "selection": "{ __typename data { __typename ... on FairuAsset { id name mime } ... on FairuFolder { id name } } paginatorInfo { __typename total currentPage lastPage hasMorePages } }"
   },
   "fairuFolderByPath": {
     "kind": "query",
@@ -149,7 +161,7 @@
       "limit": "Int"
     },
     "required": [],
-    "selection": "{ __typename }"
+    "selection": "{ __typename entries { __typename id name path mime size } nextCursor hasMore }"
   },
   "fairuGallery": {
     "kind": "query",
@@ -307,7 +319,7 @@
       "folder": "ID!"
     },
     "required": ["folder"],
-    "selection": "{ __typename }"
+    "selection": "{ __typename blueprint { __typename id handle name } source folder_id }"
   },
   "fairuFilesByMetadata": {
     "kind": "query",
@@ -341,7 +353,7 @@
       "search": "String"
     },
     "required": [],
-    "selection": "{ __typename name }"
+    "selection": "{ __typename handle name type options { __typename value label total } }"
   },
   "fairuFilesByTag": {
     "kind": "query",
@@ -422,6 +434,14 @@
     "required": ["id"],
     "selection": "{ __typename id name status }"
   },
+  "fairuPermissions": {
+    "kind": "query",
+    "field": "fairuPermissions",
+    "operationName": "ApiFairuPermissions",
+    "args": {},
+    "required": [],
+    "selection": ""
+  },
   "fairuRoles": {
     "kind": "query",
     "field": "fairuRoles",
@@ -472,7 +492,7 @@
       "id": "ID!"
     },
     "required": ["id"],
-    "selection": "{ __typename id }"
+    "selection": "{ __typename id syncing open pending synced failed }"
   },
   "fairuBackups": {
     "kind": "query",
@@ -681,24 +701,6 @@
     "required": ["tenant", "slug"],
     "selection": "{ __typename id name kind }"
   },
-  "_entities": {
-    "kind": "query",
-    "field": "_entities",
-    "operationName": "Api_entities",
-    "args": {
-      "representations": "[_Any!]!"
-    },
-    "required": ["representations"],
-    "selection": "{ __typename }"
-  },
-  "_service": {
-    "kind": "query",
-    "field": "_service",
-    "operationName": "Api_service",
-    "args": {},
-    "required": [],
-    "selection": "{ __typename }"
-  },
   "createFairuTenant": {
     "kind": "mutation",
     "field": "createFairuTenant",
@@ -754,7 +756,7 @@
       "copyright": "String"
     },
     "required": ["filename"],
-    "selection": "{ __typename id mime }"
+    "selection": "{ __typename id upload_url sync_url mime }"
   },
   "initFairuMultipartUpload": {
     "kind": "mutation",
@@ -771,7 +773,7 @@
       "copyright": "String"
     },
     "required": ["filename"],
-    "selection": "{ __typename id }"
+    "selection": "{ __typename id uploadId partSize totalParts sync_url parts { __typename partNumber uploadUrl } }"
   },
   "getFairuMultipartPartUrl": {
     "kind": "mutation",
@@ -783,7 +785,7 @@
       "partNumber": "Int!"
     },
     "required": ["fileId", "uploadId", "partNumber"],
-    "selection": "{ __typename }"
+    "selection": "{ __typename partNumber uploadUrl }"
   },
   "completeFairuMultipartUpload": {
     "kind": "mutation",
@@ -795,7 +797,7 @@
       "parts": "[FairuMultipartPartInput!]!"
     },
     "required": ["fileId", "uploadId", "parts"],
-    "selection": "{ __typename id mime }"
+    "selection": "{ __typename id upload_url sync_url mime }"
   },
   "abortFairuMultipartUpload": {
     "kind": "mutation",
@@ -1731,6 +1733,17 @@
     "required": ["id", "command", "revision"],
     "selection": "{ __typename id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename title duration_seconds episode_id kind artwork_url offset_seconds } }"
   },
+  "updateFairuVideoChannelRadio": {
+    "kind": "mutation",
+    "field": "updateFairuVideoChannelRadio",
+    "operationName": "ApiUpdateFairuVideoChannelRadio",
+    "args": {
+      "id": "ID!",
+      "crossfade_seconds": "Int!"
+    },
+    "required": ["id", "crossfade_seconds"],
+    "selection": "{ __typename id channel_id status revision crossfade_seconds }"
+  },
   "syncFairuVideoChannelFiles": {
     "kind": "mutation",
     "field": "syncFairuVideoChannelFiles",
@@ -1804,6 +1817,6 @@
       "ids": "[ID!]!"
     },
     "required": ["ids"],
-    "selection": "{ __typename }"
+    "selection": "{ __typename queued missing }"
   }
 }

@@ -2,14 +2,54 @@
 
 TypeScript SDK for the Fairu GraphQL API with React hooks and vanilla client support.
 
+## GraphQL quickstart for agents
+
+[TypeScript guide](https://fairu.app/docs/en/integrations/sdks/typescript) · [Local operation catalog](schema/operations.json) · [Synthetic fixtures](tests/mocks/fixtures/api.json)
+
+The development snapshot covers 64 public queries and 104 mutations. The two federation transport fields from older schemas are outside this catalog. Recheck the target server before upgrading. Keep long-lived credentials server-side. The example uses runtime credentials and reads one page.
+
+The `@fairu/sdk/api` entry point provides typed variables and responses for Node.js. Reuse the client during one session. It looks up the operation kind directly in the catalog. Create a fresh client when identities change to isolate cached results.
+
+```ts
+import { ApiOperations, createApiClient } from '@fairu/sdk/api';
+
+export async function listFiles(token: string) {
+  const reads = ApiOperations.discover('FilesCursor');
+  const client = createApiClient({ url: 'https://api.fairu.app/graphql', token });
+  const { fairuFilesCursor: page } = await client.execute('fairuFilesCursor', { first: 25 });
+  return {
+    reads,
+    files: page?.data ?? [],
+    next: page?.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
+  };
+}
+```
+
+The result includes the root field name. Catch `FairuError` at the application boundary. Set `cache: { enabled: false }` for tests requiring fresh responses.
+
+Pass the returned end cursor as `after` only if there is another page. Keep the same folder and stop on a missing or repeated cursor. Start with `fairuFilesCursor` for incremental reads. For an upload, request `createFairuUploadLink`, PUT bytes to the returned URL without the GraphQL authorization header, then use the sync URL if provided. Keep temporary URLs out of logs.
+
+### Offline verification
+
+Run in this checkout after installing dependencies. The benchmark excludes live API latency.
+
+```sh
+npm run typecheck
+npm run test:run
+npm run build
+node scripts/benchmark.mjs
+```
+
+Regenerate with `npm run schema:sync` after reviewing the schema and source metadata.
+
 ## Features
 
-- **React Hooks** for all GraphQL operations (assets, folders, galleries, copyrights, licenses, users, roles, etc.)
+- **React Hooks** for common GraphQL operations (assets, folders, galleries, copyrights, licenses, users, roles, etc.)
 - **Vanilla Client** for Node.js and non-React frameworks
 - **Fragment System** with fluent builder API
 - **Upload Hooks** with progress tracking (simple + multipart)
 - **FileProxy URL Builder** for image transformations
-- **Graphcache** for normalized caching
+- **Document cache** for repeated reads
 - **Full TypeScript support** with generated types from the GraphQL schema
 - **Dynamic Base URL** configuration with environment variable support
 
@@ -99,7 +139,7 @@ Check out the complete example applications:
 
 ## Complete schema-backed API
 
-`@fairu/sdk/api` exposes typed documents and `createApiClient().execute(name, variables)` for every query and mutation in `schema/fairu.graphql` (167 roots). Existing hooks and vanilla helpers remain available. Input values stay variables; explicit `null`, `false`, and radio revisions are preserved.
+`@fairu/sdk/api` exposes typed documents and `createApiClient().execute(name, variables)` for every query and mutation in `schema/fairu.graphql` (168 roots). Existing hooks and vanilla helpers remain available. Input values stay variables; explicit `null`, `false`, and radio revisions are preserved.
 
 ```ts
 import { createApiClient } from '@fairu/sdk/api';
@@ -123,7 +163,7 @@ The snapshot includes the channel/radio additions from [fairu-app #728](https://
 
 `tests/mocks/fixtures/api.json` contains synthetic request/response fixtures for all roots. `tests/mocks/api.ts` supplies MSW handlers used by the SDK tests. They are test-only files, excluded from the published package, and contain no customer records or live credentials. Use the fixture pattern in your own tests; there is no production fake-client mode.
 
-To refresh against a reviewed schema, run `npm run schema:sync -- /path/to/schema.graphql /path/to/source-info.json`, supply its source repository and full commit in the metadata file, then run tests, typecheck, lint and build. Generation is offline and deterministic; CI checks for drift. Run `npm run test:package` after building to check the published ESM/CommonJS exports and consumer types.
+To refresh against a reviewed schema, run `npm run schema:sync -- /path/to/schema.graphql /path/to/source-info.json`, supply either the public source_url and source_sha256 or the source repository and full commit in the metadata file, then run tests, typecheck, lint and build. Generation is offline and deterministic; CI checks for drift. Run `npm run test:package` after building to check the published ESM/CommonJS exports and consumer types.
 
 ## API Reference
 

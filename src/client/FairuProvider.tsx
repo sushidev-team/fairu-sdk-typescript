@@ -74,19 +74,19 @@ export function FairuProvider({
   children,
   fragmentRegistry,
   client: existingClient,
-  ...clientConfig
+  url, token, getToken, onError, cache, fileProxyUrl: proxyUrl,
 }: FairuProviderProps) {
-  // Create or use existing client
-  const client = useMemo(() => {
-    if (existingClient) {
-      return existingClient;
-    }
-    return createFairuClient(clientConfig);
-  }, [existingClient, clientConfig.url, clientConfig.token]);
-
-  // Get fileProxy URL
-  const fileProxyUrl =
-    clientConfig.fileProxyUrl ?? DEFAULT_CONFIG.fileProxyUrl;
+  // Preserve the request cache across ordinary parent renders. A different
+  // credential provider or error handler must take effect on the next render.
+  const enabled = cache?.enabled;
+  const client = useMemo(
+    () => existingClient ?? createFairuClient({
+      url, token, getToken, onError,
+      cache: enabled === undefined ? undefined : { enabled },
+    }),
+    [existingClient, url, token, getToken, onError, enabled],
+  );
+  const fileProxyUrl = proxyUrl ?? DEFAULT_CONFIG.fileProxyUrl;
 
   // Context value
   const contextValue: FairuContextValue = useMemo(
