@@ -18,15 +18,16 @@
  * ```
  */
 
-import { Client } from '@urql/core';
-import { createFairuClient, type FairuClientConfig } from './client';
-import { FragmentBuilder } from './fragments';
-import { FairuError } from './errors';
+import { Client } from "@urql/core";
+import { createFairuClient } from "./client/FairuClient";
+import type { FairuClientConfig } from "./client/config";
+import { FragmentBuilder } from "./fragments";
+import { FairuError } from "./errors";
 import type {
   FairuAsset,
   FairuFolder,
   FairuFileDto,
-} from './generated/graphql';
+} from "./generated/graphql";
 
 /**
  * Asset operations for vanilla client.
@@ -37,9 +38,22 @@ class AssetOperations {
   /**
    * Find an asset by ID.
    */
-  async find(id: string, fragment?: FragmentBuilder): Promise<FairuAsset | null> {
-    const frag = fragment ?? FragmentBuilder.for('FairuAsset')
-      .select(['id', 'name', 'mime', 'alt', 'url', 'width', 'height', 'blurhash']);
+  async find(
+    id: string,
+    fragment?: FragmentBuilder,
+  ): Promise<FairuAsset | null> {
+    const frag =
+      fragment ??
+      FragmentBuilder.for("FairuAsset").select([
+        "id",
+        "name",
+        "mime",
+        "alt",
+        "url",
+        "width",
+        "height",
+        "blurhash",
+      ]);
 
     const query = `
       query FairuFile($id: ID!) {
@@ -59,15 +73,25 @@ class AssetOperations {
   /**
    * List assets with pagination.
    */
-  async list(options: {
-    page?: number;
-    perPage?: number;
-    folderId?: string;
-    fragment?: FragmentBuilder;
-  } = {}): Promise<{ data: FairuAsset[]; paginatorInfo: unknown }> {
+  async list(
+    options: {
+      page?: number;
+      perPage?: number;
+      folderId?: string;
+      fragment?: FragmentBuilder;
+    } = {},
+  ): Promise<{ data: FairuAsset[]; paginatorInfo: unknown }> {
     const { page = 1, perPage = 20, folderId, fragment } = options;
-    const frag = fragment ?? FragmentBuilder.for('FairuAsset')
-      .select(['id', 'name', 'mime', 'url', 'width', 'height']);
+    const frag =
+      fragment ??
+      FragmentBuilder.for("FairuAsset").select([
+        "id",
+        "name",
+        "mime",
+        "url",
+        "width",
+        "height",
+      ]);
 
     const query = `
       query FairuFiles($page: Int, $perPage: Int, $folder: ID) {
@@ -84,7 +108,9 @@ class AssetOperations {
       }
     `;
 
-    const result = await this.client.query(query, { page, perPage, folder: folderId }).toPromise();
+    const result = await this.client
+      .query(query, { page, perPage, folder: folderId })
+      .toPromise();
 
     if (result.error) {
       throw FairuError.fromCombinedError(result.error);
@@ -112,7 +138,7 @@ class AssetOperations {
     }
 
     if (!result.data?.updateFairuFile) {
-      throw new FairuError('Failed to update asset');
+      throw new FairuError("Failed to update asset");
     }
 
     return result.data.updateFairuFile;
@@ -178,7 +204,7 @@ class UploadOperations {
       folderId?: string;
       alt?: string;
       onProgress?: (percentage: number) => void;
-    } = {}
+    } = {},
   ): Promise<{ id: string; url: string }> {
     // Create upload link
     const createLinkMutation = `
@@ -189,15 +215,17 @@ class UploadOperations {
       }
     `;
 
-    const linkResult = await this.client.mutation(createLinkMutation, {
-      type: 'STANDARD',
-      filename: file.name,
-      folder: options.folderId,
-      alt: options.alt,
-    }).toPromise();
+    const linkResult = await this.client
+      .mutation(createLinkMutation, {
+        type: "STANDARD",
+        filename: file.name,
+        folder: options.folderId,
+        alt: options.alt,
+      })
+      .toPromise();
 
     if (linkResult.error || !linkResult.data?.createFairuUploadLink) {
-      throw new FairuError('Failed to create upload link');
+      throw new FairuError("Failed to create upload link");
     }
 
     const { id, url } = linkResult.data.createFairuUploadLink;
@@ -211,20 +239,20 @@ class UploadOperations {
   private uploadToUrl(
     url: string,
     file: File,
-    onProgress?: (percentage: number) => void
+    onProgress?: (percentage: number) => void,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
 
       if (onProgress) {
-        xhr.upload.addEventListener('progress', (e) => {
+        xhr.upload.addEventListener("progress", (e) => {
           if (e.lengthComputable) {
             onProgress(Math.round((e.loaded / e.total) * 100));
           }
         });
       }
 
-      xhr.addEventListener('load', () => {
+      xhr.addEventListener("load", () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve();
         } else {
@@ -232,9 +260,14 @@ class UploadOperations {
         }
       });
 
-      xhr.addEventListener('error', () => reject(new FairuError('Upload failed')));
-      xhr.open('PUT', url);
-      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      xhr.addEventListener("error", () =>
+        reject(new FairuError("Upload failed")),
+      );
+      xhr.open("PUT", url);
+      xhr.setRequestHeader(
+        "Content-Type",
+        file.type || "application/octet-stream",
+      );
       xhr.send(file);
     });
   }
@@ -269,7 +302,7 @@ export class VanillaFairuClient {
    */
   async query<T = unknown>(
     query: string,
-    variables?: Record<string, unknown>
+    variables?: Record<string, unknown>,
   ): Promise<T> {
     const result = await this.client.query(query, variables).toPromise();
 
@@ -285,7 +318,7 @@ export class VanillaFairuClient {
    */
   async mutate<T = unknown>(
     mutation: string,
-    variables?: Record<string, unknown>
+    variables?: Record<string, unknown>,
   ): Promise<T> {
     const result = await this.client.mutation(mutation, variables).toPromise();
 
@@ -300,13 +333,20 @@ export class VanillaFairuClient {
 /**
  * Create a vanilla Fairu client.
  */
-export function createVanillaClient(config: FairuClientConfig): VanillaFairuClient {
+export function createVanillaClient(
+  config: FairuClientConfig,
+): VanillaFairuClient {
   return new VanillaFairuClient(config);
 }
 
 // Re-export types and utilities
-export { FragmentBuilder } from './fragments';
-export { fileProxy, fileProxyUtils, type FileProxyParams } from './fileproxy';
-export { FairuError, GraphQLError, ValidationError, AuthenticationError } from './errors';
-export type { FairuClientConfig } from './client';
-export type * from './generated/graphql';
+export { FragmentBuilder } from "./fragments";
+export { fileProxy, fileProxyUtils, type FileProxyParams } from "./fileproxy";
+export {
+  FairuError,
+  GraphQLError,
+  ValidationError,
+  AuthenticationError,
+} from "./errors";
+export type { FairuClientConfig } from "./client";
+export type * from "./generated/graphql";

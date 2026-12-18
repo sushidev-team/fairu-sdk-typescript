@@ -1,0 +1,321 @@
+# Generated from the checked-in Fairu schema. Run npm run schema:sync after updating it.
+
+query ApiFairuHealthCheck {
+  __typename
+  fairuHealthCheck { __typename }
+}
+
+query ApiFairuSupportedDomains {
+  __typename
+  fairuSupportedDomains
+}
+
+query ApiFairuTenant {
+  __typename
+  fairuTenant { __typename id name }
+}
+
+query ApiFairuFile($id: ID!) {
+  __typename
+  fairuFile(id: $id) { __typename id mime size name url }
+}
+
+query ApiFairuFileByPath($path: String!) {
+  __typename
+  fairuFileByPath(path: $path) { __typename id mime size name url }
+}
+
+query ApiFairuFileByFingerprint($fingerprint: String!) {
+  __typename
+  fairuFileByFingerprint(fingerprint: $fingerprint) { __typename id mime size name url }
+}
+
+query ApiFairuSearch($page: Int, $perPage: Int, $search: String!, $folders: [ID!], $includeDescendants: Boolean = true, $orderBy: String, $orderDirection: FairuSortingDirection) {
+  __typename
+  fairuSearch(page: $page, perPage: $perPage, search: $search, folders: $folders, includeDescendants: $includeDescendants, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuFileComments($file: ID!) {
+  __typename
+  fairuFileComments(file: $file) { __typename id file_id }
+}
+
+query ApiFairuMultipleFiles($ids: [ID!]) {
+  __typename
+  fairuMultipleFiles(ids: $ids) { __typename id mime size name url }
+}
+
+query ApiFairuFilesTotalSize($ids: [ID!]!) {
+  __typename
+  fairuFilesTotalSize(ids: $ids)
+}
+
+query ApiFairuFiles($page: Int, $perPage: Int, $folder: ID, $search: String, $filter: FairuFolderFilter) {
+  __typename
+  fairuFiles(page: $page, perPage: $perPage, folder: $folder, search: $search, filter: $filter) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuFolder($page: Int, $perPage: Int, $folder: ID, $search: String, $globalSearch: Boolean, $orderBy: String, $orderDirection: FairuSortingDirection, $onlyFolder: Boolean) {
+  __typename
+  fairuFolder(page: $page, perPage: $perPage, folder: $folder, search: $search, globalSearch: $globalSearch, orderBy: $orderBy, orderDirection: $orderDirection, onlyFolder: $onlyFolder) { __typename data { __typename } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuFolderByPath($path: String!) {
+  __typename
+  fairuFolderByPath(path: $path) { __typename id name }
+}
+
+query ApiFairuAllFilesFlat($afterCursor: String, $limit: Int) {
+  __typename
+  fairuAllFilesFlat(afterCursor: $afterCursor, limit: $limit) { __typename }
+}
+
+query ApiFairuGallery($id: ID!) {
+  __typename
+  fairuGallery(id: $id) { __typename id name items { __typename id mime size name url } }
+}
+
+query ApiFairuGalleries($tenants: [ID!]!, $page: Int, $perPage: Int, $from: String, $until: String, $search: String, $orderBy: String, $orderDirection: String) {
+  __typename
+  fairuGalleries(tenants: $tenants, page: $page, perPage: $perPage, from: $from, until: $until, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id name items { __typename id mime size name url } } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuCopyrights($page: Int, $perPage: Int) {
+  __typename
+  fairuCopyrights(page: $page, perPage: $perPage) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuCopyright($id: ID) {
+  __typename
+  fairuCopyright(id: $id) { __typename id name }
+}
+
+query ApiFairuTags($page: Int, $perPage: Int, $search: String) {
+  __typename
+  fairuTags(page: $page, perPage: $perPage, search: $search) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuLabels {
+  __typename
+  fairuLabels { __typename id name }
+}
+
+query ApiFairuTag($id: ID) {
+  __typename
+  fairuTag(id: $id) { __typename id name }
+}
+
+query ApiFairuBlueprints($page: Int, $perPage: Int, $search: String) {
+  __typename
+  fairuBlueprints(page: $page, perPage: $perPage, search: $search) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuBlueprint($id: ID, $handle: String) {
+  __typename
+  fairuBlueprint(id: $id, handle: $handle) { __typename id name }
+}
+
+query ApiFairuFieldsets($page: Int, $perPage: Int, $search: String) {
+  __typename
+  fairuFieldsets(page: $page, perPage: $perPage, search: $search) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuFieldset($id: ID, $handle: String) {
+  __typename
+  fairuFieldset(id: $id, handle: $handle) { __typename id name }
+}
+
+query ApiFairuCatalogs($page: Int, $perPage: Int, $search: String, $includeFieldScoped: Boolean = false) {
+  __typename
+  fairuCatalogs(page: $page, perPage: $perPage, search: $search, includeFieldScoped: $includeFieldScoped) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuCatalog($id: ID, $handle: String) {
+  __typename
+  fairuCatalog(id: $id, handle: $handle) { __typename id name }
+}
+
+query ApiFairuFolderBlueprints($folder: ID!) {
+  __typename
+  fairuFolderBlueprints(folder: $folder) { __typename }
+}
+
+query ApiFairuFilesByMetadata($filters: [FairuMetadataFilterInput!], $folder: ID, $folders: [ID!], $includeDescendants: Boolean = true, $onlyIncomplete: Boolean, $search: String, $page: Int, $perPage: Int, $orderBy: String, $orderDirection: FairuSortingDirection) {
+  __typename
+  fairuFilesByMetadata(filters: $filters, folder: $folder, folders: $folders, includeDescendants: $includeDescendants, onlyIncomplete: $onlyIncomplete, search: $search, page: $page, perPage: $perPage, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuMetadataFacets($filters: [FairuMetadataFilterInput!], $folder: ID, $folders: [ID!], $includeDescendants: Boolean = true, $onlyIncomplete: Boolean, $search: String) {
+  __typename
+  fairuMetadataFacets(filters: $filters, folder: $folder, folders: $folders, includeDescendants: $includeDescendants, onlyIncomplete: $onlyIncomplete, search: $search) { __typename name }
+}
+
+query ApiFairuFilesByTag($tagIds: [ID!], $tagNames: [String!], $page: Int, $perPage: Int, $search: String, $orderBy: String, $orderDirection: FairuSortingDirection) {
+  __typename
+  fairuFilesByTag(tagIds: $tagIds, tagNames: $tagNames, page: $page, perPage: $perPage, search: $search, orderBy: $orderBy, orderDirection: $orderDirection) { __typename data { __typename id mime size name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuLicenses($page: Int, $perPage: Int) {
+  __typename
+  fairuLicenses(page: $page, perPage: $perPage) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuLicense($id: ID) {
+  __typename
+  fairuLicense(id: $id) { __typename id name }
+}
+
+query ApiFairuWorkflows($page: Int, $perPage: Int) {
+  __typename
+  fairuWorkflows(page: $page, perPage: $perPage) { __typename data { __typename id name status } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuWorkflow($id: ID!) {
+  __typename
+  fairuWorkflow(id: $id) { __typename id name status }
+}
+
+query ApiFairuUsers($page: Int, $perPage: Int) {
+  __typename
+  fairuUsers(page: $page, perPage: $perPage) { __typename data { __typename id name status } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuUser($id: ID!) {
+  __typename
+  fairuUser(id: $id) { __typename id name status }
+}
+
+query ApiFairuRoles($page: Int, $perPage: Int) {
+  __typename
+  fairuRoles(page: $page, perPage: $perPage) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuRole($id: ID!) {
+  __typename
+  fairuRole(id: $id) { __typename id name }
+}
+
+query ApiFairuDisks($page: Int, $perPage: Int) {
+  __typename
+  fairuDisks(page: $page, perPage: $perPage) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuDisk($id: ID!) {
+  __typename
+  fairuDisk(id: $id) { __typename id name }
+}
+
+query ApiFairuDiskStatus($id: ID!) {
+  __typename
+  fairuDiskStatus(id: $id) { __typename id }
+}
+
+query ApiFairuBackups($page: Int, $perPage: Int) {
+  __typename
+  fairuBackups(page: $page, perPage: $perPage) { __typename data { __typename id name } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuBackup($id: ID!) {
+  __typename
+  fairuBackup(id: $id) { __typename id name }
+}
+
+query ApiFairuDmcas($page: Int, $perPage: Int) {
+  __typename
+  fairuDmcas(page: $page, perPage: $perPage) { __typename data { __typename id name status } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuDmca($id: ID!) {
+  __typename
+  fairuDmca(id: $id) { __typename id name status }
+}
+
+query ApiFairuRakuCredentials {
+  __typename
+  fairuRakuCredentials { __typename id name expires_at }
+}
+
+query ApiFairuWebhooks($page: Int, $perPage: Int) {
+  __typename
+  fairuWebhooks(page: $page, perPage: $perPage) { __typename data { __typename id name url } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuWebhook($id: ID!) {
+  __typename
+  fairuWebhook(id: $id) { __typename id name url }
+}
+
+query ApiFairuSubTenants {
+  __typename
+  fairuSubTenants { __typename id name }
+}
+
+query ApiFairuVideoChannels($page: Int, $perPage: Int, $search: String) {
+  __typename
+  fairuVideoChannels(page: $page, perPage: $perPage, search: $search) { __typename data { __typename id name kind } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuPublicRadioStation($id: ID!) {
+  __typename
+  fairuPublicRadioStation(id: $id){ __typename id name description url website logo cover accent publicDesign { __typename background surface accent border border_width radius } radio { __typename id channel_id name status revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename episode_id kind title artwork_url offset_seconds duration_seconds } } }
+}
+
+query ApiFairuPodcastImport($id: ID!) {
+  __typename
+  fairuPodcastImport(id: $id){ __typename id status source_url feed_url channel_id message episodes_total episodes_queued episodes_skipped episodes_failed created_at updated_at }
+}
+
+query ApiFairuVideoChannel($id: ID!) {
+  __typename
+  fairuVideoChannel(id: $id){ __typename id name slug kind description playlist_enabled playlist_shuffle auto_sync auto_import_files radio_settings ad_clips episodes { __typename id title description asset { __typename id name mime url } cover_image { __typename id url } advertising { __typename vmap preRoll midRolls { __typename at tagUrl } clips { __typename id title src position time duration skip_after click_url } } } }
+}
+
+query ApiFairuVideoChannelRadios($channel: ID!) {
+  __typename
+  fairuVideoChannelRadios(channel: $channel) { __typename id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename title duration_seconds episode_id kind artwork_url offset_seconds } }
+}
+
+query ApiFairuVideoChannelRadio($id: ID!) {
+  __typename
+  fairuVideoChannelRadio(id: $id) { __typename id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename title duration_seconds episode_id kind artwork_url offset_seconds } }
+}
+
+query ApiFairuPublicVideoChannelRadio($token: String!) {
+  __typename
+  fairuPublicVideoChannelRadio(token: $token) { __typename id name status channel_id revision program_revision program_update loop shuffle server_time_ms stream_origin_ms position_seconds elapsed_seconds duration_seconds current_index current_title listener_count listener_url share_url state_url stream_url expires_at items { __typename title duration_seconds episode_id kind artwork_url offset_seconds } }
+}
+
+query ApiFairuVideoChannelBySlug($slug: String!) {
+  __typename
+  fairuVideoChannelBySlug(slug: $slug) { __typename id name kind }
+}
+
+query ApiFairuVideoChannelSchedule($from: DateTime, $to: DateTime, $limit: Int) {
+  __typename
+  fairuVideoChannelSchedule(from: $from, to: $to, limit: $limit) { __typename id title }
+}
+
+query ApiFairuPublicVideoChannel($id: ID!) {
+  __typename
+  fairuPublicVideoChannel(id: $id){ __typename id name slug kind description cover_image { __typename id url } episodes { __typename id title description asset { __typename id name mime url } cover_image { __typename id url } advertising { __typename vmap preRoll midRolls { __typename at tagUrl } clips { __typename id title src position time duration skip_after click_url } } } }
+}
+
+query ApiFairuPublicVideoChannels($tenant: ID!, $page: Int, $perPage: Int, $search: String) {
+  __typename
+  fairuPublicVideoChannels(tenant: $tenant, page: $page, perPage: $perPage, search: $search) { __typename data { __typename id name kind } paginatorInfo { __typename count total currentPage lastPage perPage hasMorePages } }
+}
+
+query ApiFairuPublicVideoChannelBySlug($tenant: ID!, $slug: String!) {
+  __typename
+  fairuPublicVideoChannelBySlug(tenant: $tenant, slug: $slug) { __typename id name kind }
+}
+
+query Api_entities($representations: [_Any!]!) {
+  __typename
+  _entities(representations: $representations) { __typename }
+}
+
+query Api_service {
+  __typename
+  _service { __typename }
+}
